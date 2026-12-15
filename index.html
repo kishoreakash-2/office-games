@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mafia</title>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Hind:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14121a;--panel:#2a2433;--text:#e8d8b0;--red:#c0213a;--muted:#9a8fb0}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:Hind,system-ui,sans-serif;display:flex;justify-content:center;transition:background .6s}
+body.day{background:#3d3550}
+main{width:100%;max-width:480px;padding:16px}
+h1,h2{font-family:'Special Elite',Georgia,serif;font-weight:400;margin:6px 0 10px}
+h1{font-size:2.6rem;color:var(--red)}
+.bar{color:var(--muted);font-size:.9rem;margin-bottom:10px}
+.code{font-family:'Special Elite',serif;font-size:3rem;letter-spacing:.3em;color:var(--red)}
+input{font:inherit;width:100%;padding:12px;border-radius:10px;border:2px solid var(--panel);background:#1d1a25;color:var(--text);margin-bottom:10px;text-transform:none}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:12px;width:100%;margin-bottom:8px;background:var(--panel);color:var(--text);text-align:left}
+button.go{background:var(--red);color:#fff;font-weight:600;text-align:center}
+button.on{outline:2px solid var(--red)}
+.p{background:var(--panel);border-radius:10px;padding:10px 12px;margin-bottom:6px}
+.dead{opacity:.45;text-decoration:line-through}
+.note{color:var(--muted);margin:10px 0}
+.err{color:#ff8a9b}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+</style>
+</head>
+<body>
+<main><h1>Mafia</h1><div id="app"></div></main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, set, get, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+// PASTE YOUR firebaseConfig HERE (from Firebase console > Project settings > Your apps)
+const firebaseConfig = {
+  apiKey: "AIzaSyCvyaoU9_ukGTujOmaQB8xqjY8ux9JwO_U",
+  authDomain: "friends-games-48059.firebaseapp.com",
+  databaseURL: "https://friends-games-48059-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "friends-games-48059",
+  appId: "1:461452065271:web:e374268171199111c016f2"
+};
+
+const configured = !firebaseConfig.databaseURL.startsWith("PASTE");
+const db = configured ? getDatabase(initializeApp(firebaseConfig)) : null;
+
+let my;
+try { my = localStorage.getItem("mafiaId"); } catch (e) {}
+if (!my) { my = "p" + Math.random().toString(36).slice(2, 10); try { localStorage.setItem("mafiaId", my); } catch (e) {} }
+
+let code = null, room = null, unsub = null, msg = "";
+const $ = id => document.getElementById(id);
+const R = p => ref(db, "rooms/" + code + (p ? "/" + p : ""));
+const el = (t, txt, cls, fn) => { const e = document.createElement(t); if (txt != null) e.textContent = txt; if (cls) e.className = cls; if (fn) e.onclick = fn; return e; };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const P = () => room.players || {};
+const nm = i => (P()[i] || {}).name || "?";
+const alive = () => Object.keys(P()).filter(i => P()[i].alive);
+const isHost = () => room.host === my;
+
+function enter(c) {
+  code = c; if (unsub) unsub();
+  unsub = onValue(R(), s => { room = s.val(); render(); });
+}
+
+async function create(name) {
+  const c = Array.from({ length: 4 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random() * 24)]).join("");
+  await set(ref(db, "rooms/" + c), { host: my, phase: "lobby", players: { [my]: { name, alive: true } } });
+  enter(c);
+}
+async function join(name, c) {
+  c = c.trim().toUpperCase();
+  const s = await get(ref(db, "rooms/" + c));
+  if (!s.exists()) { msg = "No room with that code."; return render(); }
+  const r = s.val();
+  if (r.phase !== "lobby" && !(r.players || {})[my]) { msg = "That game has already started."; return render(); }
+  if (Object.keys(r.players || {}).length >= 15 && !(r.players || {})[my]) { msg = "Room is full (15 players)."; return render(); }
+  if (!(r.players || {})[my]) await update(ref(db, "rooms/" + c + "/players/" + my), { name, alive: true });
+  enter(c);
+}
+
+function start() {
+  const ids = Object.keys(P()), n = ids.length;
+  if (n < 4) { msg = "Need at least 4 players."; return render(); }
+  const m = n >= 11 ? 3 : n >= 7 ? 2 : 1;
+  let list = Array(m).fill("Mafia");
+  if (n >= 6) list.push("Doctor", "Detective");
+  while (list.length < n) list.push("Villager");
+  list = shuffle(list);
+  const roles = {}, up = { roles, phase: "night", round: 1, night: null, votes: null, winner: null, log: "" };
+  ids.forEach((id, i) => { roles[id] = list[i]; up["players/" + id + "/alive"] = true; });
+  msg = ""; update(R(), up);
+}
+
+function applyWin(up, deadId) {
+  const al = alive().filter(i => i !== deadId);
+  const M = al.filter(i => room.roles[i] === "Mafia").length, O = al.length - M;
+  if (M === 0) { up.phase = "over"; up.winner = "Villagers"; }
+  else if (M >= O) { up.phase = "over"; up.winner = "Mafia"; }
+}
+
+function endNight() {
+  const n = room.night || {}, al = alive();
+  const votes = al.filter(i => room.roles[i] === "Mafia" && n[i]).map(i => n[i]);
+  const doc = al.find(i => room.roles[i] === "Doctor"), save = doc && n[doc];
+  let kill = null;
+  if (votes.length) {
+    const c = {}; votes.forEach(t => c[t] = (c[t] || 0) + 1);
+    const top = Math.max(...Object.values(c)), tops = Object.keys(c).filter(t => c[t] === top);
+    kill = tops[Math.floor(Math.random() * tops.length)];
+  }
+  const up = { night: null, votes: null, phase: "day", log: "Nobody died tonight." };
+  const died = kill && kill !== save ? kill : null;
+  if (died) { up["players/" + died + "/alive"] = false; up.log = nm(died) + " was killed in the night."; }
+  applyWin(up, died); update(R(), up);
+}
+
+function endDay() {
+  const v = room.votes || {}, c = {};
+  alive().forEach(i => { if (v[i]) c[v[i]] = (c[v[i]] || 0) + 1; });
+  const top = Math.max(0, ...Object.values(c)), tops = Object.keys(c).filter(t => c[t] === top);
+  const up = { night: null, votes: null, phase: "night", round: room.round + 1, log: "Nobody was voted out (tie or no votes)." };
+  let out = null;
+  if (tops.length === 1) { out = tops[0]; up["players/" + out + "/alive"] = false; up.log = nm(out) + " was voted out. They were " + room.roles[out] + "."; }
+  applyWin(up, out); update(R(), up);
+}
+
+function again() {
+  const up = { phase: "lobby", roles: null, night: null, votes: null, winner: null, log: "" };
+  Object.keys(P()).forEach(i => up["players/" + i + "/alive"] = true);
+  update(R(), up);
+}
+
+function picker(ids, chosen, onPick, extra) {
+  const w = el("div");
+  ids.forEach(i => w.append(el("button", nm(i) + (extra ? extra(i) : ""), chosen === i ? "on" : "", () => onPick(i))));
+  return w;
+}
+
+function render() {
+  const a = $("app"); a.textContent = "";
+  document.body.className = room && room.phase === "day" ? "day" : "";
+  if (!configured) { a.append(el("p", "Paste your Firebase config into index.html first (see the comment near the top).", "err")); return; }
+  if (!code) return home(a);
+  if (!room) { a.append(el("p", "Loading room…", "note")); return; }
+  a.append(el("div", "Room " + code + " · You are " + nm(my), "bar"));
+  const me = P()[my];
+  if (!me) { a.append(el("p", "You are not in this room.", "err")); return; }
+  const role = (room.roles || {})[my];
+  if (room.phase === "lobby") {
+    a.append(el("div", code, "code"), el("p", "Friends open this page and join with this code.", "note"));
+    Object.keys(P()).forEach(i => a.append(el("div", nm(i) + (i === room.host ? " (host)" : ""), "p")));
+    a.append(el("p", Object.keys(P()).length + " players (4 to 15)", "note"));
+    if (msg) a.append(el("p", msg, "err"));
+    if (isHost()) a.append(el("button", "Start game", "go", start)); else a.append(el("p", "Waiting for the host to start…", "note"));
+  } else if (room.phase === "night") {
+    a.append(el("h2", "Night " + room.round));
+    if (room.log) a.append(el("p", room.log, "note"));
+    const n = room.night || {}, sel = n[my];
+    if (!me.alive) a.append(el("p", "You are out. Watch quietly.", "note"));
+    else if (role === "Mafia") {
+      const mates = Object.keys(room.roles).filter(i => room.roles[i] === "Mafia" && i !== my).map(nm).join(", ");
+      a.append(el("p", "You are Mafia." + (mates ? " Partners: " + mates + "." : "") + " Pick who to kill.", "note"));
+      a.append(picker(alive().filter(i => room.roles[i] !== "Mafia"), sel, t => set(R("night/" + my), t)));
+    } else if (role === "Doctor") {
+      a.append(el("p", "You are the Doctor. Pick who to protect.", "note"));
+      a.append(picker(alive(), sel, t => set(R("night/" + my), t)));
+    } else if (role === "Detective") {
+      a.append(el("p", "You are the Detective. Pick who to investigate.", "note"));
+      a.append(picker(alive().filter(i => i !== my), sel, t => set(R("night/" + my), t)));
+      if (sel) a.append(el("p", nm(sel) + (room.roles[sel] === "Mafia" ? " is MAFIA." : " is not Mafia."), "p"));
+    } else a.append(el("p", "You are a Villager. Close your eyes until morning.", "note"));
+    if (isHost()) a.append(el("button", "Wake everyone (end night)", "go", endNight));
+  } else if (room.phase === "day") {
+    a.append(el("h2", "Day " + room.round), el("p", room.log, "p"));
+    const v = room.votes || {}, cnt = i => alive().filter(x => v[x] === i).length;
+    a.append(el("p", "Talk it out, then vote for who to eliminate.", "note"));
+    if (me.alive) a.append(picker(alive().filter(i => i !== my), v[my], t => set(R("votes/" + my), t), i => " (" + cnt(i) + ")"));
+    else a.append(el("p", "You are out. Watch quietly.", "note"));
+    if (isHost()) a.append(el("button", "Count votes (end day)", "go", endDay));
+  } else {
+    a.append(el("h2", room.winner + " win!"));
+    if (room.log) a.append(el("p", room.log, "note"));
+    Object.keys(P()).forEach(i => a.append(el("div", nm(i) + ": " + room.roles[i], "p" + (P()[i].alive ? "" : " dead"))));
+    if (isHost()) a.append(el("button", "Play again", "go", again));
+  }
+}
+
+function home(a) {
+  const name = el("input"); name.placeholder = "Your name"; name.maxLength = 14;
+  const c = el("input"); c.placeholder = "Room code (to join)"; c.maxLength = 4;
+  a.append(name, el("button", "Create new room", "go", () => name.value.trim() ? create(name.value.trim()) : (msg = "Enter your name first.", render())));
+  a.append(c, el("button", "Join room", "", () => name.value.trim() && c.value.trim() ? join(name.value.trim(), c.value) : (msg = "Enter your name and the room code.", render())));
+  if (msg) a.append(el("p", msg, "err"));
+}
+render();
+</script>
+</body>
+</html>
