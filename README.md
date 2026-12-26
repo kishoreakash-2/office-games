@@ -2,7 +2,7 @@
 
 Real-time multiplayer party games hub for friends — built with vanilla HTML, CSS, ES modules, and Firebase Realtime Database. No build step required.
 
-**Play live:** https://kishoreakash-2.github.io/mafia-game/
+**Play live:** https://kishoreakash-2.github.io/office-games/
 
 ## Games Included
 
