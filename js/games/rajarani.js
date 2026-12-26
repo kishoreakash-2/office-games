@@ -1,10 +1,19 @@
-import { el, shuffle, playerPicker, optionChips, leaderboard } from "../utils.js";
+import { el, imgEl, shuffle, playerPicker, optionChips, leaderboard } from "../utils.js";
+
+const CHIT_BACK_ART = "./assets/raja_chit_back.jpg";
+const CHIT_ART = {
+  Raja: "./assets/raja_chit.jpg",
+  Rani: "./assets/rani_chit.jpg",
+  Police: "./assets/police_chit.jpg",
+  Thirudan: "./assets/thirudan_chit.jpg"
+};
 
 export const meta = {
   id: "rajarani",
   name: "Raja Rani",
   tag: "Classic Tamil Chit Game",
   shortDesc: "Raja, Rani, Police & Thirudan. Hide your chit, bluff your friends, catch the thief!",
+  cover: "./assets/raja_chit.jpg",
   minPlayers: 4,
   maxPlayers: 10,
   accent: "#d4a24c",
@@ -220,25 +229,31 @@ export function render(container, ctx) {
     addCourt("Police", rr.policeRevealed && policeId ? nameOf(policeId) : "Hidden", rr.policeRevealed ? "good" : "");
     container.append(court);
 
-    // Secret flip chit
+    // Secret flip chit flashcard
     const chit = el(
       "button",
       null,
-      "chit-card" + (isOpen ? ` open tone-${myRole.tone}` : ""),
+      "chit-card chit-illustrated" + (isOpen ? ` open tone-${myRole.tone}` : ""),
       () => {
         chitOpenKey = isOpen ? null : key;
         ctx.rerender();
       }
     );
     chit.type = "button";
+    const artWrap = el("div", null, "chit-art-wrap");
     if (!isOpen) {
-      chit.append(
+      artWrap.append(imgEl(CHIT_BACK_ART, "Sealed secret chit", "chit-art-img"));
+      const txtCol = el("div", null, "chit-info");
+      txtCol.append(
         el("span", "SECRET CHIT", "chit-kicker"),
         el("strong", "Tap to peek your role", "chit-hidden"),
         el("span", "Tap again to fold it back before anyone looks", "chit-sub")
       );
+      chit.append(artWrap, txtCol);
     } else {
-      chit.append(
+      artWrap.append(imgEl(CHIT_ART[myRoleId] || CHIT_BACK_ART, `${myRole.label} chit`, "chit-art-img"));
+      const txtCol = el("div", null, "chit-info");
+      txtCol.append(
         el("span", myRole.gloss ? `${myRole.gloss} · ${myRole.pts} pts` : `${myRole.pts} pts`, "chit-kicker"),
         el("strong", myRole.label, "chit-role"),
         el(
@@ -251,6 +266,7 @@ export function render(container, ctx) {
           "chit-sub"
         )
       );
+      chit.append(artWrap, txtCol);
     }
     container.append(chit);
 
@@ -343,6 +359,7 @@ export function render(container, ctx) {
         const row = el("div", null, "reveal-row");
         const left = el("div", null, "reveal-left");
         left.append(
+          imgEl(CHIT_ART[roles[id]] || CHIT_BACK_ART, def.label, "role-thumb"),
           el("span", nameOf(id), "reveal-name"),
           el("span", def.label, `badge badge-${def.tone === "muted" ? "soft" : def.tone}`)
         );

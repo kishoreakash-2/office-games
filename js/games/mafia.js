@@ -1,10 +1,20 @@
-import { el, shuffle, pickRandom, playerPicker, optionChips } from "../utils.js";
+import { el, imgEl, shuffle, pickRandom, playerPicker, optionChips } from "../utils.js";
+
+const ROLE_ART = {
+  Mafia: "./assets/mafia_role.jpg",
+  Doctor: "./assets/doctor_role.jpg",
+  Detective: "./assets/detective_role.jpg",
+  Villager: "./assets/villager_role.jpg"
+};
+
+let cardHiddenKey = null;
 
 export const meta = {
   id: "mafia",
   name: "Mafia",
   tag: "Night & Day Deduction",
   shortDesc: "Hidden killers strike at night. Debate, bluff, and vote them out by day.",
+  cover: "./assets/mafia_role.jpg",
   minPlayers: 4,
   maxPlayers: 15,
   accent: "#c92a3e",
@@ -161,6 +171,7 @@ function endDay(ctx) {
 }
 
 export function playAgain(ctx) {
+  cardHiddenKey = null;
   const up = {
     phase: "lobby",
     roles: null,
@@ -190,18 +201,56 @@ export function render(container, ctx) {
     const night = room.night || {};
     const sel = night[my];
 
+    const roleCard = (roleName, toneClass, desc) => {
+      const key = `${ctx.code}-${room.round || 1}-${my}`;
+      const hidden = cardHiddenKey === key;
+      const card = el(
+        "button",
+        null,
+        `flash-card ${toneClass}` + (hidden ? " is-hidden" : ""),
+        () => {
+          cardHiddenKey = hidden ? null : key;
+          ctx.rerender();
+        }
+      );
+      card.type = "button";
+      if (hidden) {
+        const artWrap = el("div", null, "flash-art");
+        artWrap.append(imgEl("./assets/raja_chit_back.jpg", "Hidden role card", "flash-img"));
+        const info = el("div", null, "flash-info");
+        info.append(
+          el("div", "Role Hidden", "role-kicker"),
+          el("div", "Tap to peek", "role-title"),
+          el("p", "Tap again to shield your card from nearby friends.", "role-desc")
+        );
+        card.append(artWrap, info);
+      } else {
+        const artWrap = el("div", null, "flash-art");
+        artWrap.append(imgEl(ROLE_ART[roleName] || ROLE_ART.Villager, `${roleName} role`, "flash-img"));
+        const info = el("div", null, "flash-info");
+        info.append(
+          el("div", "Your Secret Role", "role-kicker"),
+          el("div", roleName, "role-title"),
+          el("p", desc, "role-desc"),
+          el("span", "Tap card to hide", "flash-hint")
+        );
+        card.append(artWrap, info);
+      }
+      return card;
+    };
+
     if (!me.alive) {
       container.append(el("p", "You are out of the game. Watch quietly until the end.", "note"));
     } else if (role === "Mafia") {
       const mateIds = Object.keys(room.roles).filter((i) => room.roles[i] === "Mafia" && i !== my);
       const mateNames = mateIds.map((id) => nameOf(id) + (players[id]?.alive === false ? " (out)" : "")).join(", ");
-      const card = el("div", null, "role-card role-danger");
-      card.append(
-        el("div", "Your Secret Role", "role-kicker"),
-        el("div", "Mafia", "role-title"),
-        el("p", (mateIds.length ? `Partners: ${mateNames}. ` : "") + "Pick who to eliminate tonight.", "role-desc")
+      container.append(
+        roleCard(
+          "Mafia",
+          "role-danger",
+          (mateIds.length ? `Partners: ${mateNames}. ` : "") + "Pick who to eliminate tonight."
+        )
       );
-      container.append(card);
 
       const targets = aliveIds.filter((i) => room.roles[i] !== "Mafia");
       container.append(
@@ -219,25 +268,19 @@ export function render(container, ctx) {
         )
       );
     } else if (role === "Doctor") {
-      const card = el("div", null, "role-card role-gold");
-      card.append(
-        el("div", "Your Secret Role", "role-kicker"),
-        el("div", "Doctor", "role-title"),
-        el("p", "Pick one player to protect from the Mafia tonight.", "role-desc")
-      );
-      container.append(card);
+      container.append(roleCard("Doctor", "role-gold", "Pick one player to protect from the Mafia tonight."));
       const targets = opts.doctorSelfSave === "no" ? aliveIds.filter((i) => i !== my) : aliveIds;
       container.append(
         playerPicker(targets, sel, nameOf, (t) => ctx.setPath(`night/${my}`, sel === t ? null : t))
       );
     } else if (role === "Detective") {
-      const card = el("div", null, "role-card role-gold");
-      card.append(
-        el("div", "Your Secret Role", "role-kicker"),
-        el("div", "Detective", "role-title"),
-        el("p", sel ? "Investigation locked for tonight." : "Pick one player to check if they are Mafia.", "role-desc")
+      container.append(
+        roleCard(
+          "Detective",
+          "role-gold",
+          sel ? "Investigation locked for tonight." : "Pick one player to check if they are Mafia."
+        )
       );
-      container.append(card);
       if (sel) {
         const isMaf = room.roles[sel] === "Mafia";
         container.append(
@@ -252,13 +295,7 @@ export function render(container, ctx) {
         container.append(playerPicker(targets, sel, nameOf, (t) => ctx.setPath(`night/${my}`, t)));
       }
     } else {
-      const card = el("div", null, "role-card");
-      card.append(
-        el("div", "Your Secret Role", "role-kicker"),
-        el("div", "Villager", "role-title"),
-        el("p", "Keep your eyes closed until morning breaks.", "role-desc")
-      );
-      container.append(card);
+      container.append(roleCard("Villager", "", "Keep your eyes closed until morning breaks."));
     }
 
     if (isHost) {
@@ -336,8 +373,13 @@ export function render(container, ctx) {
     const alive = players[id]?.alive;
     const r = room.roles?.[id] || "?";
     const row = el("div", null, "reveal-row" + (alive ? "" : " dead"));
+    const left = el("div", null, "reveal-left");
+    left.append(
+      imgEl(ROLE_ART[r] || ROLE_ART.Villager, r, "role-thumb"),
+      el("span", nameOf(id), "reveal-name")
+    );
     row.append(
-      el("span", nameOf(id), "reveal-name"),
+      left,
       el("span", r, "badge " + (r === "Mafia" ? "badge-danger" : r === "Villager" ? "" : "badge-gold"))
     );
     list.append(row);

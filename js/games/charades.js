@@ -1,10 +1,13 @@
-import { el, shuffle, pickRandom, playerPicker, optionChips, leaderboard, formatClock } from "../utils.js";
+import { el, imgEl, shuffle, pickRandom, playerPicker, optionChips, leaderboard, formatClock } from "../utils.js";
+
+const CLAPPER_ART = "./assets/charades_clapper.jpg";
 
 export const meta = {
   id: "charades",
   name: "Dumb Charades",
   tag: "Kollywood Edition",
   shortDesc: "Act out iconic Tamil movies without speaking before the clock runs out!",
+  cover: CLAPPER_ART,
   minPlayers: 3,
   maxPlayers: 15,
   accent: "#d96b38",
@@ -300,6 +303,10 @@ export function render(container, ctx) {
       el("div", `Turn ${turnIdx + 1} of ${order.length}`, "phase-tag"),
       el("h2", isActor ? "It's your turn to act!" : `${nameOf(actorId)} is up next!`)
     );
+    const bannerWrap = el("div", null, "game-banner");
+    bannerWrap.append(imgEl(CLAPPER_ART, "Kollywood Dumb Charades", "game-banner-img"));
+    container.append(bannerWrap);
+
     if (isActor) {
       container.append(
         el("p", "Make sure nobody can see your phone screen, then reveal your secret Kollywood movie.", "note"),
@@ -331,12 +338,15 @@ export function render(container, ctx) {
     container.append(timerBox);
 
     if (isActor) {
-      const card = el("div", null, "movie-card");
-      card.append(
+      const card = el("div", null, "movie-card has-banner");
+      const art = imgEl(CLAPPER_ART, "Movie card", "movie-banner-img");
+      const body = el("div", null, "movie-card-body");
+      body.append(
         el("span", `${movie.words} word${movie.words === 1 ? "" : "s"} · ${movie.year} · ${movie.genre}`, "movie-kicker"),
         el("strong", movie.title || "?", "movie-title"),
         el("span", "No talking or lip-syncing — act it out!", "movie-sub")
       );
+      card.append(art, body);
       container.append(card);
 
       if ((ch.skipsLeft || 0) > 0) {
@@ -353,12 +363,15 @@ export function render(container, ctx) {
       giveUp.type = "button";
       container.append(giveUp);
     } else {
-      const clue = el("div", null, "movie-card movie-clue");
-      clue.append(
+      const clue = el("div", null, "movie-card movie-clue has-banner");
+      const art = imgEl(CLAPPER_ART, "Movie clue", "movie-banner-img");
+      const body = el("div", null, "movie-card-body");
+      body.append(
         el("span", "Clue", "movie-kicker"),
         el("strong", `${movie.words} word${movie.words === 1 ? "" : "s"}`, "movie-title"),
         el("span", "Shout your guesses out loud!", "movie-sub")
       );
+      clue.append(art, body);
       container.append(clue);
 
       if (isHost) {

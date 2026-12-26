@@ -1,10 +1,17 @@
-import { el, optionChips, storageGet, storageSet, pickRandom } from "../utils.js";
+import { el, imgEl, optionChips, storageGet, storageSet, pickRandom } from "../utils.js";
+
+const MGR_ART = {
+  away: "./assets/manager_away.jpg",
+  approaching: "./assets/manager_approaching.jpg",
+  watching: "./assets/manager_watching.jpg"
+};
 
 export const meta = {
   id: "manager",
   name: "Escape the Manager",
   tag: "Solo Stealth Arcade",
   shortDesc: "Play infinity Snake while the manager is away. Hit Shift or Tab when footsteps approach and pretend to work!",
+  cover: MGR_ART.away,
   minPlayers: 1,
   maxPlayers: 1,
   solo: true,
@@ -186,6 +193,12 @@ function saveBest(val) {
 
 export function renderSolo(container, rawOpts, onExit) {
   cleanup();
+
+  // Preload patrol portraits so state transitions swap instantaneously
+  Object.values(MGR_ART).forEach((src) => {
+    const pre = new Image();
+    pre.src = src;
+  });
 
   const opts = { ...meta.defaultOptions, ...(rawOpts || {}) };
   const bossCfg = BOSS_MODES[opts.boss] || BOSS_MODES.normal;
@@ -464,12 +477,12 @@ export function renderSolo(container, rawOpts, onExit) {
   // Manager Patrol Status Strip (visible on BOTH tabs!)
   const mgrBar = el("div", null, "mgr-strip away");
   const mgrLeft = el("div", null, "mgr-strip-left");
-  const mgrDot = el("span", "", "mgr-dot");
+  const mgrAvatar = imgEl(MGR_ART.away, "Manager status", "mgr-avatar");
   const mgrStatusCol = el("div", null, "mgr-strip-text");
   const mgrHeading = el("strong", "Manager: Away");
   const mgrSub = el("span", mgrLine);
   mgrStatusCol.append(mgrHeading, mgrSub);
-  mgrLeft.append(mgrDot, mgrStatusCol);
+  mgrLeft.append(mgrAvatar, mgrStatusCol);
 
   const mgrTrack = el("div", null, "mgr-progress-track");
   const mgrFill = el("div", null, "mgr-progress-fill");
@@ -514,6 +527,7 @@ export function renderSolo(container, rawOpts, onExit) {
   // Game Over Overlay inside canvasWrap
   const overlay = el("div", null, "mgr-overlay");
   overlay.hidden = true;
+  const ovImg = imgEl(MGR_ART.watching, "Manager watching", "mgr-ov-img");
   const ovBadge = el("span", "", "phase-tag");
   const ovTitle = el("h2", "");
   const ovQuote = el("p", "", "mgr-quote");
@@ -525,7 +539,7 @@ export function renderSolo(container, rawOpts, onExit) {
     if (onExit) onExit();
   });
   ovBack.type = "button";
-  overlay.append(ovBadge, ovTitle, ovQuote, ovStats, ovRetry, ovBack);
+  overlay.append(ovImg, ovBadge, ovTitle, ovQuote, ovStats, ovRetry, ovBack);
   canvasWrap.append(canvas, overlay);
   snakePane.append(canvasWrap);
 
@@ -656,9 +670,15 @@ export function renderSolo(container, rawOpts, onExit) {
     lenEl.textContent = `Length: ${snake.length}`;
   }
 
+  let lastMgrArt = "away";
   function updateManagerBar(progress = 0) {
     mgrBar.className = `mgr-strip ${mgrState}`;
     mgrFill.style.width = `${Math.round(progress * 100)}%`;
+
+    if (lastMgrArt !== mgrState) {
+      lastMgrArt = mgrState;
+      mgrAvatar.src = MGR_ART[mgrState] || MGR_ART.away;
+    }
 
     if (mgrState === "away") {
       mgrHeading.textContent = "Manager: Away — Safe to play";
@@ -681,6 +701,7 @@ export function renderSolo(container, rawOpts, onExit) {
 
   function showOverlay() {
     overlay.hidden = false;
+    ovImg.hidden = failReason !== "caught";
     ovBadge.textContent = failReason === "caught" ? "Busted!" : "Game Over";
     ovTitle.textContent = failReason === "caught" ? "Caught by the Manager!" : "Bit Your Own Tail!";
     ovQuote.textContent = failQuote;

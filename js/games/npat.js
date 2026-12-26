@@ -1,10 +1,13 @@
-import { el, pickRandom, optionChips, leaderboard, formatClock } from "../utils.js";
+import { el, imgEl, pickRandom, optionChips, leaderboard, formatClock } from "../utils.js";
+
+const NPAT_ART = "./assets/npat_card.svg";
 
 export const meta = {
   id: "npat",
   name: "Name Place Animal Thing",
   tag: "Classic Word Race",
   shortDesc: "Get a random letter and race to fill all 4 blanks before someone shouts STOP!",
+  cover: NPAT_ART,
   minPlayers: 2,
   maxPlayers: 15,
   accent: "#3d9b76",
@@ -253,7 +256,8 @@ export function render(container, ctx) {
       el("div", `Round ${roundNum} of ${totalRounds}`, "phase-tag"),
       el("h2", `Starts with "${letter}"`)
     );
-    head.append(letterTile, metaCol);
+    const thumb = imgEl(NPAT_ART, "Notebook", "npat-thumb");
+    head.append(letterTile, metaCol, thumb);
     root.append(head);
 
     const banner = el("div", null, "callout");

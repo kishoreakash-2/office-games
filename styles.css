@@ -1789,6 +1789,291 @@ h2 {
   }
 }
 
+/* ===== Illustrated Flashcards & Cover Art ===== */
+.game-card {
+  overflow: hidden;
+  padding: 0;
+  gap: 0;
+}
+
+.gc-media {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #120e0f;
+  position: relative;
+}
+
+.gc-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(33, 27, 28, 0.92), transparent 55%);
+  pointer-events: none;
+}
+
+.gc-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 24%;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.game-card:hover .gc-img {
+  transform: scale(1.04);
+}
+
+.game-card .gc-top {
+  padding: 10px 14px 4px;
+}
+
+.game-card .gc-body {
+  padding: 4px 14px 14px;
+}
+
+/* Mafia interactive illustrated role flashcard */
+.flash-card {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 12px;
+  margin: 10px 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.2s, background-color 0.2s;
+}
+
+.flash-card:hover {
+  background: var(--surface-elev);
+}
+
+.flash-card.role-danger {
+  border-color: rgba(201, 42, 62, 0.65);
+  background: rgba(201, 42, 62, 0.12);
+}
+
+.flash-card.role-gold {
+  border-color: rgba(212, 162, 76, 0.55);
+  background: rgba(212, 162, 76, 0.1);
+}
+
+.flash-card.is-hidden {
+  border-style: dashed;
+  border-color: var(--line-strong);
+  background: var(--surface);
+}
+
+.flash-art {
+  width: 88px;
+  aspect-ratio: 3 / 4;
+  border-radius: 10px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid var(--line-strong);
+  background: #141011;
+}
+
+.flash-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.flash-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.flash-info .role-title {
+  font-size: 1.65rem;
+  margin: 2px 0;
+}
+
+.flash-info .role-desc {
+  margin: 2px 0 6px;
+}
+
+.flash-hint {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Raja Rani illustrated flip chit */
+.chit-card.chit-illustrated {
+  padding: 14px;
+  min-height: 168px;
+  flex-direction: row;
+  text-align: left;
+  justify-content: flex-start;
+  gap: 14px;
+}
+
+.chit-art-wrap {
+  width: 102px;
+  aspect-ratio: 3 / 4;
+  border-radius: 10px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid var(--line-strong);
+  background: #151112;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3);
+}
+
+.chit-art-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.chit-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+@media (max-width: 400px) {
+  .chit-card.chit-illustrated,
+  .flash-card {
+    flex-direction: column;
+    text-align: center;
+  }
+  .chit-art-wrap,
+  .flash-art {
+    width: 120px;
+  }
+}
+
+/* Role row thumbnails */
+.role-thumb {
+  width: 34px;
+  height: 42px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--line-strong);
+}
+
+/* Dumb Charades illustrated banner */
+.game-banner {
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  margin: 8px 0 12px;
+  aspect-ratio: 16 / 9;
+  background: #151112;
+}
+
+.game-banner-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.movie-card.has-banner {
+  padding: 0;
+  overflow: hidden;
+}
+
+.movie-banner-img {
+  width: 100%;
+  height: 130px;
+  object-fit: cover;
+  display: block;
+  border-bottom: 1px solid var(--line);
+}
+
+.movie-card-body {
+  padding: 16px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* NPAT notebook illustration */
+.npat-thumb {
+  width: 96px;
+  height: 54px;
+  border-radius: 9px;
+  object-fit: cover;
+  margin-left: auto;
+  border: 1px solid var(--line-strong);
+  flex-shrink: 0;
+}
+
+/* Reactive Manager portraits */
+.mgr-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 11px;
+  object-fit: cover;
+  object-position: center 20%;
+  flex-shrink: 0;
+  border: 2px solid rgba(61, 155, 118, 0.65);
+  background: #151112;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.mgr-strip.approaching .mgr-avatar {
+  border-color: #f0c259;
+  animation: mgr-pulse 0.55s ease-in-out infinite alternate;
+}
+
+.mgr-strip.watching .mgr-avatar {
+  border-color: #ff5b70;
+  animation: mgr-shake 0.22s linear infinite;
+}
+
+@keyframes mgr-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2px); }
+  75% { transform: translateX(2px); }
+}
+
+.mgr-ov-img {
+  width: 108px;
+  height: 108px;
+  border-radius: 16px;
+  object-fit: cover;
+  border: 3px solid var(--red);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  margin-bottom: 4px;
+}
+
+.mgr-ov-img[hidden] {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .mgr-ov-img {
+    width: 82px;
+    height: 82px;
+  }
+  .mgr-avatar {
+    width: 46px;
+    height: 46px;
+  }
+  .npat-thumb {
+    display: none;
+  }
+}
+
 :focus-visible {
   outline: 3px solid var(--gold);
   outline-offset: 2px;

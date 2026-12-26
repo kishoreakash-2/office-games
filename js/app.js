@@ -412,6 +412,18 @@ function renderHome(app) {
       el("span", m.tag, "gc-tag"),
       el("span", m.shortDesc, "gc-desc")
     );
+
+    if (m.cover) {
+      const media = el("div", null, "gc-media");
+      const img = document.createElement("img");
+      img.src = m.cover;
+      img.alt = m.name;
+      img.className = "gc-img";
+      img.loading = "lazy";
+      img.decoding = "async";
+      media.append(img);
+      card.append(media);
+    }
     card.append(top, body);
     grid.append(card);
   });

@@ -8,6 +8,15 @@ export function el(tag, text, cls, onClick) {
   return node;
 }
 
+export function imgEl(src, alt = "", cls = "") {
+  const img = document.createElement("img");
+  img.src = src;
+  img.alt = alt;
+  img.decoding = "async";
+  if (cls) img.className = cls;
+  return img;
+}
+
 export function svgIcon(pathData, className = "ico") {
   const ns = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(ns, "svg");
