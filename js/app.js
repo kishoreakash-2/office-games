@@ -1,5 +1,5 @@
 import { db, isConfigured, initError, roomRef, set, get, update, onValue, remove } from "./firebase.js";
-import { GAMES, getGame, getDefaultOptions, DEFAULT_GAME_ID } from "./registry.js";
+import { GAMES, MULTIPLAYER_GAMES, getGame, getDefaultOptions, DEFAULT_GAME_ID } from "./registry.js";
 import {
   $,
   el,
@@ -23,6 +23,7 @@ let msgType = "err";
 // Home screen state
 let homeTab = "create"; // "create" | "join"
 let selectedGameId = DEFAULT_GAME_ID;
+let soloGameId = null;
 let draftName = storageGet("fgName", "");
 let draftJoinCode = "";
 let draftOptions = {}; // { [gameId]: { ...opts } }
@@ -311,6 +312,9 @@ function renderHome(app) {
       const codeEl = document.getElementById("join-code");
       if (codeEl && draftJoinCode.length < 4) codeEl.focus();
       else joinRoom();
+    } else if (getGame(selectedGameId).meta.solo) {
+      soloGameId = selectedGameId;
+      render();
     } else {
       createRoom();
     }
@@ -397,7 +401,10 @@ function renderHome(app) {
     const top = el("div", null, "gc-top");
     const iconBox = el("span", null, "gc-icon");
     iconBox.append(svgIcon(m.icon));
-    top.append(iconBox, el("span", `${m.minPlayers}–${m.maxPlayers} players`, "gc-players"));
+    top.append(
+      iconBox,
+      el("span", m.solo ? "Solo · 1 player" : `${m.minPlayers}–${m.maxPlayers} players`, "gc-players")
+    );
 
     const body = el("div", null, "gc-body");
     body.append(
@@ -410,18 +417,22 @@ function renderHome(app) {
   });
   app.append(grid);
 
-  // Step 2: Configure Selected Game & Create Room
+  // Step 2: Configure Selected Game & Create Room (or Play Solo)
   const activeGame = getGame(selectedGameId);
+  const isSolo = Boolean(activeGame.meta.solo);
   const setup = el("section", null, "surface setup-card");
   setup.style.setProperty("--game-accent", activeGame.meta.accent);
 
   const setupHead = el("div", null, "setup-head");
   const titleCol = el("div");
   titleCol.append(
-    el("span", "Room settings", "setup-kicker"),
+    el("span", isSolo ? "Game settings" : "Room settings", "setup-kicker"),
     el("h3", activeGame.meta.name, "setup-title")
   );
-  setupHead.append(titleCol, el("span", `${activeGame.meta.minPlayers}–${activeGame.meta.maxPlayers} players`, "badge badge-soft"));
+  setupHead.append(
+    titleCol,
+    el("span", isSolo ? "Solo · No room needed" : `${activeGame.meta.minPlayers}–${activeGame.meta.maxPlayers} players`, "badge badge-soft")
+  );
   setup.append(setupHead);
 
   if (typeof activeGame.renderOptions === "function") {
@@ -450,16 +461,29 @@ function renderHome(app) {
 
   const createBtn = el(
     "button",
-    busy === "create" ? "Creating room…" : `Create ${activeGame.meta.name} Room`,
+    isSolo
+      ? `Play ${activeGame.meta.name}`
+      : busy === "create"
+        ? "Creating room…"
+        : `Create ${activeGame.meta.name} Room`,
     "btn go create-cta",
-    createRoom
+    () => {
+      if (isSolo) {
+        soloGameId = activeGame.meta.id;
+        msg = "";
+        render();
+        window.scrollTo(0, 0);
+      } else {
+        createRoom();
+      }
+    }
   );
   createBtn.type = "button";
-  createBtn.disabled = busy !== null;
-  if (busy === "create") createBtn.setAttribute("aria-busy", "true");
+  createBtn.disabled = !isSolo && busy !== null;
+  if (!isSolo && busy === "create") createBtn.setAttribute("aria-busy", "true");
   setup.append(createBtn);
   app.append(setup);
-  app.append(el("footer", "Friends Games · Real-time rooms · Share a 4-letter code with your squad", "site-footer"));
+  app.append(el("footer", "Friends Games · Real-time rooms & solo stealth arcade", "site-footer"));
 }
 
 function renderLobby(container, ctx, game) {
@@ -542,7 +566,7 @@ function renderLobby(container, ctx, game) {
     const select = document.createElement("select");
     select.className = "select";
     select.setAttribute("aria-label", "Switch game");
-    GAMES.forEach((g) => {
+    MULTIPLAYER_GAMES.forEach((g) => {
       const opt = document.createElement("option");
       opt.value = g.meta.id;
       opt.textContent = `${g.meta.name} (${g.meta.minPlayers}–${g.meta.maxPlayers})`;
@@ -670,6 +694,24 @@ function render() {
   }
 
   app.textContent = "";
+
+  if (soloGameId) {
+    const game = getGame(soloGameId);
+    if (activeGameModule && activeGameModule !== game) cleanupActiveGame();
+    activeGameModule = game;
+    document.body.className = "";
+    app.classList.add("wide");
+    const opts = draftOptions[game.meta.id] || getDefaultOptions(game.meta.id);
+    game.renderSolo(app, opts, () => {
+      soloGameId = null;
+      cleanupActiveGame();
+      app.classList.remove("wide");
+      render();
+    });
+    return;
+  }
+
+  app.classList.remove("wide");
 
   if (!isConfigured || initError) {
     app.append(

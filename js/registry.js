@@ -2,9 +2,11 @@ import * as mafia from "./games/mafia.js";
 import * as rajarani from "./games/rajarani.js";
 import * as npat from "./games/npat.js";
 import * as charades from "./games/charades.js";
-import * as otran from "./games/otran.js";
+import * as manager from "./games/manager.js";
 
-export const GAMES = [mafia, rajarani, npat, charades, otran];
+export const GAMES = [mafia, rajarani, npat, charades, manager];
+
+export const MULTIPLAYER_GAMES = GAMES.filter((g) => !g.meta.solo);
 
 export const GAME_MAP = Object.fromEntries(GAMES.map((g) => [g.meta.id, g]));
 

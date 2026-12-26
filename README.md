@@ -1,6 +1,6 @@
 # Friends Games
 
-Real-time multiplayer party games hub for friends — built with vanilla HTML, CSS, ES modules, and Firebase Realtime Database. No build step required.
+Real-time multiplayer party games hub plus a solo stealth office arcade game — built with vanilla HTML, CSS, ES modules, and Firebase Realtime Database (no build step required).
 
 **Play live:** https://kishoreakash-2.github.io/office-games/
 
@@ -10,15 +10,15 @@ Real-time multiplayer party games hub for friends — built with vanilla HTML, C
 - **Raja Rani** (4–10 players) — Classic Tamil chit game (*Raja, Rani, Police, Thirudan*, plus royal court roles for 5–10 players) with fold-to-hide secret chits, two-tap accusation confirmation, and multi-round scoring. (At 4 players, Rani stays hidden automatically so the Police always chooses between 2 suspects.)
 - **Name Place Animal Thing** (2–15 players) — Non-repeating A–Z word race with live debounced sync, `STOP!` countdown, automatic unique (10) / shared (5) / invalid (0) scoring, and host tap-to-veto.
 - **Dumb Charades — Kollywood Edition** (3–15 players) — 74 curated Tamil movie titles (*All Mix*, *80s–00s*, *2010s+*, *Comedy*), turn timers, skips, and rotating actors.
-- **Otran — Find the Spy** (3–12 players) — 18 Tamil hangout spots with local roles, discussion timer, two-tap one-shot location guess, and live vote reveal.
+- **Escape the Manager** (Solo · 1 player) — Play infinity wrap-around Snake while the manager is away. Hit **Shift**, **Tab**, **Space**, or tap **Act Working** when footsteps approach to switch to a fake spreadsheet, code editor, or email draft and earn +50 stealth bonuses! High score is saved locally.
 
 ## Project Structure
 
 ```text
 index.html          # Semantic shell, metadata, Open Graph tags, inline SVG favicon
-styles.css          # Responsive warm dark theme
+styles.css          # Responsive warm dark theme + Escape the Manager office UI
 js/
-  app.js            # Hub UI, Create/Join flow, invite hash (#CODE), lobby, game switcher
+  app.js            # Hub UI, Create/Join flow, solo launcher, invite hash (#CODE), lobby
   firebase.js       # Firebase Realtime Database setup
   registry.js       # Game catalog and default options
   utils.js          # Shared DOM, timer, storage, clipboard, and Firebase helpers
@@ -27,7 +27,7 @@ js/
     rajarani.js
     npat.js
     charades.js
-    otran.js
+    manager.js
 ```
 
 ## Run Locally
