@@ -39,6 +39,7 @@ const ROLE_MAP = Object.fromEntries(ROLE_DEFS.map((r) => [r.id, r]));
 
 // Track local chit flip state per round so friends sitting close can't peek
 let chitOpenKey = null;
+let pendingSuspect = null;
 
 export function renderOptions(opts, onChange) {
   const wrap = el("div", null, "opts-block");
@@ -153,6 +154,7 @@ function nextRound(ctx) {
     });
     return;
   }
+  pendingSuspect = null;
   ctx.updateRoom({
     phase: "chit",
     round: currentRound + 1,
@@ -170,6 +172,7 @@ function nextRound(ctx) {
 
 export function playAgain(ctx) {
   chitOpenKey = null;
+  pendingSuspect = null;
   ctx.updateRoom({
     phase: "lobby",
     roles: null,
@@ -281,10 +284,35 @@ export function render(container, ctx) {
     });
 
     if (my === policeId) {
-      container.append(el("p", "Pick who you think is the Thirudan:", "note"));
+      const hasPending = Boolean(suspects.includes(pendingSuspect));
+      if (!hasPending) pendingSuspect = null;
+      container.append(el("p", "Select who you think is the Thirudan, then confirm:", "note"));
+      if (playerIds.length === 4 && (room.options?.revealRani || "no") === "yes") {
+        container.append(el("p", "With 4 players, Rani stays hidden so you always choose between 2 suspects.", "note"));
+      }
       container.append(
-        playerPicker(suspects, null, nameOf, (targetId) => makeGuess(ctx, targetId), () => "Accuse")
+        playerPicker(
+          suspects,
+          pendingSuspect,
+          nameOf,
+          (targetId) => {
+            pendingSuspect = pendingSuspect === targetId ? null : targetId;
+            ctx.rerender();
+          },
+          (id) => (pendingSuspect === id ? "Selected" : "Pick")
+        )
       );
+      if (pendingSuspect) {
+        const confirmWrap = el("div", null, "confirm-bar");
+        const confirmBtn = el("button", `Accuse ${nameOf(pendingSuspect)} as Thirudan`, "btn go", () => {
+          const picked = pendingSuspect;
+          pendingSuspect = null;
+          makeGuess(ctx, picked);
+        });
+        confirmBtn.type = "button";
+        confirmWrap.append(confirmBtn);
+        container.append(confirmWrap);
+      }
     } else {
       container.append(
         el("p", `Waiting for ${nameOf(policeId)} to point at the Thirudan…`, "note center")

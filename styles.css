@@ -1203,10 +1203,40 @@ h2 {
   background: var(--surface-elev);
 }
 
+.loc-chip.clickable.on {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #19130c;
+  font-weight: 600;
+}
+
+.confirm-bar {
+  margin-top: 12px;
+}
+
+.site-footer {
+  margin-top: 26px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
 .host-bar {
   margin-top: 16px;
   padding-top: 12px;
   border-top: 1px solid var(--line);
+}
+
+@media (max-width: 390px) {
+  .share-row {
+    grid-template-columns: 1fr;
+  }
+  .code {
+    letter-spacing: 0.2em;
+    padding-left: 0.2em;
+  }
 }
 
 :focus-visible {

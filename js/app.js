@@ -1,4 +1,4 @@
-import { db, isConfigured, initError, roomRef, set, get, update, onValue } from "./firebase.js";
+import { db, isConfigured, initError, roomRef, set, get, update, onValue, remove } from "./firebase.js";
 import { GAMES, getGame, getDefaultOptions, DEFAULT_GAME_ID } from "./registry.js";
 import {
   $,
@@ -29,6 +29,8 @@ let draftOptions = {}; // { [gameId]: { ...opts } }
 let activeGameModule = null;
 let copyFeedback = "";
 let copyTimer = null;
+let busy = null; // "create" | "join" | null
+let rulesOpen = false;
 
 GAMES.forEach((g) => {
   draftOptions[g.meta.id] = getDefaultOptions(g.meta.id);
@@ -66,7 +68,9 @@ function cleanupActiveGame() {
   activeGameModule = null;
 }
 
-function leaveRoom() {
+async function leaveRoom() {
+  const leavingCode = code;
+  const leavingRoom = room;
   if (unsub) {
     unsub();
     unsub = null;
@@ -83,6 +87,25 @@ function leaveRoom() {
     }
   }
   render();
+
+  // If leaving during lobby, remove player cleanly and hand off host (or delete empty room)
+  if (leavingCode && leavingRoom && leavingRoom.phase === "lobby") {
+    try {
+      const players = leavingRoom.players || {};
+      const others = Object.keys(players)
+        .filter((id) => id !== my)
+        .sort((a, b) => (players[a]?.joinedAt || 0) - (players[b]?.joinedAt || 0));
+      if (others.length === 0) {
+        await remove(roomRef(leavingCode));
+      } else {
+        const up = { [`players/${my}`]: null };
+        if (leavingRoom.host === my) up.host = others[0];
+        await update(roomRef(leavingCode), up);
+      }
+    } catch {
+      // Ignore cleanup failures when offline
+    }
+  }
 }
 
 function enterRoom(c) {
@@ -120,6 +143,7 @@ function enterRoom(c) {
 }
 
 async function createRoom() {
+  if (busy) return;
   const name = draftName.trim();
   if (!name) {
     msg = "Enter your name first.";
@@ -133,6 +157,9 @@ async function createRoom() {
 
   const game = getGame(selectedGameId);
   const options = { ...getDefaultOptions(selectedGameId), ...(draftOptions[selectedGameId] || {}) };
+  busy = "create";
+  msg = "";
+  render();
 
   try {
     let c = makeRoomCode();
@@ -153,8 +180,10 @@ async function createRoom() {
       }
     });
     await set(roomRef(c), payload);
+    busy = null;
     enterRoom(c);
   } catch (err) {
+    busy = null;
     msg = "Could not create room: " + (err?.message || "check connection.");
     msgType = "err";
     render();
@@ -162,6 +191,7 @@ async function createRoom() {
 }
 
 async function joinRoom() {
+  if (busy) return;
   const name = draftName.trim();
   const c = draftJoinCode.trim().toUpperCase();
   if (!name || c.length !== 4) {
@@ -171,10 +201,14 @@ async function joinRoom() {
     return;
   }
   storageSet("fgName", name);
+  busy = "join";
+  msg = "";
+  render();
 
   try {
     const snap = await get(roomRef(c));
     if (!snap.exists()) {
+      busy = null;
       msg = "No room found with code " + c + ".";
       msgType = "err";
       render();
@@ -186,12 +220,14 @@ async function joinRoom() {
     const alreadyIn = Boolean(players[my]);
 
     if (r.phase !== "lobby" && !alreadyIn) {
+      busy = null;
       msg = "That game has already started.";
       msgType = "err";
       render();
       return;
     }
     if (Object.keys(players).length >= game.meta.maxPlayers && !alreadyIn) {
+      busy = null;
       msg = `Room is full (${game.meta.maxPlayers} players max for ${game.meta.name}).`;
       msgType = "err";
       render();
@@ -202,8 +238,10 @@ async function joinRoom() {
     } else if (players[my].name !== name) {
       await update(roomRef(c, `players/${my}`), { name });
     }
+    busy = null;
     enterRoom(c);
   } catch (err) {
+    busy = null;
     msg = "Could not join room: " + (err?.message || "check connection.");
     msgType = "err";
     render();
@@ -267,6 +305,16 @@ function renderHome(app) {
     draftName = nameInput.value;
     storageSet("fgName", draftName);
   });
+  nameInput.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter") return;
+    if (homeTab === "join") {
+      const codeEl = document.getElementById("join-code");
+      if (codeEl && draftJoinCode.length < 4) codeEl.focus();
+      else joinRoom();
+    } else {
+      createRoom();
+    }
+  });
   nameCard.append(nameLabel, nameInput);
   app.append(nameCard);
 
@@ -310,8 +358,10 @@ function renderHome(app) {
       if (e.key === "Enter") joinRoom();
     });
 
-    const joinBtn = el("button", "Join Room", "btn go", joinRoom);
+    const joinBtn = el("button", busy === "join" ? "Joining room…" : "Join Room", "btn go", joinRoom);
     joinBtn.type = "button";
+    joinBtn.disabled = busy !== null;
+    if (busy === "join") joinBtn.setAttribute("aria-busy", "true");
     joinCard.append(
       codeLabel,
       codeInput,
@@ -319,6 +369,7 @@ function renderHome(app) {
       joinBtn
     );
     app.append(joinCard);
+    app.append(el("footer", "Friends Games · Real-time rooms · Works on phone & desktop", "site-footer"));
     return;
   }
 
@@ -383,9 +434,13 @@ function renderHome(app) {
     );
   }
 
-  // Expandable rules
+  // Expandable rules (keeps open state when tweaking options)
   if (activeGame.meta.rules?.length) {
     const det = el("details", null, "rules-details");
+    det.open = rulesOpen;
+    det.addEventListener("toggle", () => {
+      rulesOpen = det.open;
+    });
     det.append(el("summary", "How to play"));
     const ul = el("ul", null, "rules-list");
     activeGame.meta.rules.forEach((line) => ul.append(el("li", line)));
@@ -393,10 +448,18 @@ function renderHome(app) {
     setup.append(det);
   }
 
-  const createBtn = el("button", `Create ${activeGame.meta.name} Room`, "btn go create-cta", createRoom);
+  const createBtn = el(
+    "button",
+    busy === "create" ? "Creating room…" : `Create ${activeGame.meta.name} Room`,
+    "btn go create-cta",
+    createRoom
+  );
   createBtn.type = "button";
+  createBtn.disabled = busy !== null;
+  if (busy === "create") createBtn.setAttribute("aria-busy", "true");
   setup.append(createBtn);
   app.append(setup);
+  app.append(el("footer", "Friends Games · Real-time rooms · Share a 4-letter code with your squad", "site-footer"));
 }
 
 function renderLobby(container, ctx, game) {
@@ -422,7 +485,7 @@ function renderLobby(container, ctx, game) {
     }
   );
   copyCodeBtn.type = "button";
-  const inviteUrl = `${location.origin}${location.pathname}#${ctx.code}`;
+  const inviteUrl = `${location.href.split("#")[0]}#${ctx.code}`;
   const copyLinkBtn = el(
     "button",
     copyFeedback === "link" ? "Link copied!" : "Copy invite link",
@@ -439,7 +502,8 @@ function renderLobby(container, ctx, game) {
 
   // Players list
   const count = playerIds.length;
-  const ready = count >= m.minPlayers;
+  const tooMany = count > m.maxPlayers;
+  const ready = count >= m.minPlayers && !tooMany;
   const plHead = el("div", null, "section-row");
   plHead.append(
     el("h2", "Players in room", "section-head"),
@@ -459,7 +523,11 @@ function renderLobby(container, ctx, game) {
   });
   container.append(plList);
 
-  if (!ready) {
+  if (tooMany) {
+    container.append(
+      el("p", `Too many players for ${m.name} (max ${m.maxPlayers}). Switch to a larger game to start.`, "msg-banner err")
+    );
+  } else if (!ready) {
     const need = m.minPlayers - count;
     container.append(el("p", `Waiting for ${need} more player${need === 1 ? "" : "s"} to start ${m.name}.`, "note"));
   }
@@ -483,7 +551,7 @@ function renderLobby(container, ctx, game) {
     });
     select.addEventListener("change", () => {
       const nextId = select.value;
-      ctx.setMsg("");
+      msg = "";
       ctx.updateRoom({
         game: nextId,
         options: getDefaultOptions(nextId)

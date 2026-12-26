@@ -44,6 +44,7 @@ const LOCATIONS = [
 let timerHandle = null;
 let cardOpenKey = null;
 let guessingOpen = false;
+let pendingLoc = null;
 
 export function cleanup() {
   if (timerHandle) {
@@ -166,6 +167,7 @@ function revealVotes(ctx) {
 export function playAgain(ctx) {
   cleanup();
   guessingOpen = false;
+  pendingLoc = null;
   ctx.updateRoom({
     phase: "lobby",
     votes: null,
@@ -245,6 +247,7 @@ export function render(container, ctx) {
         "btn" + (guessingOpen ? " ghost" : " go"),
         () => {
           guessingOpen = !guessingOpen;
+          if (!guessingOpen) pendingLoc = null;
           ctx.rerender();
         }
       );
@@ -254,11 +257,30 @@ export function render(container, ctx) {
       if (guessingOpen) {
         const grid = el("div", null, "loc-grid");
         LOCATIONS.forEach((loc) => {
-          const btn = el("button", loc.name, "loc-chip clickable", () => spyGuess(ctx, loc.name));
+          const btn = el(
+            "button",
+            loc.name,
+            "loc-chip clickable" + (pendingLoc === loc.name ? " on" : ""),
+            () => {
+              pendingLoc = pendingLoc === loc.name ? null : loc.name;
+              ctx.rerender();
+            }
+          );
           btn.type = "button";
           grid.append(btn);
         });
-        container.append(el("p", "One shot! Pick the right spot to win:", "note"), grid);
+        container.append(el("p", "One shot! Pick a spot below, then confirm your guess:", "note"), grid);
+        if (pendingLoc) {
+          const confirmWrap = el("div", null, "confirm-bar");
+          const confirmBtn = el("button", `Confirm guess: ${pendingLoc}`, "btn go", () => {
+            const chosen = pendingLoc;
+            pendingLoc = null;
+            spyGuess(ctx, chosen);
+          });
+          confirmBtn.type = "button";
+          confirmWrap.append(confirmBtn);
+          container.append(confirmWrap);
+        }
       }
     }
 

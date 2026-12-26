@@ -34,6 +34,7 @@ let timerHandle = null;
 let syncTimer = null;
 let draft = { key: null, name: "", place: "", animal: "", thing: "" };
 let autoEndedKey = null;
+let lastFlushedStopKey = null;
 let latestCtx = null;
 
 export function cleanup() {
@@ -149,6 +150,7 @@ export function playAgain(ctx) {
   cleanup();
   draft = { key: null, name: "", place: "", animal: "", thing: "" };
   autoEndedKey = null;
+  lastFlushedStopKey = null;
   ctx.updateRoom({
     phase: "lobby",
     scores: null,
@@ -415,6 +417,12 @@ function updatePlayBanner(ctx, roundKey) {
   banner.hidden = false;
   banner.className = "callout callout-danger";
   if (stopBtn) stopBtn.hidden = true;
+
+  if (lastFlushedStopKey !== roundKey) {
+    lastFlushedStopKey = roundKey;
+    if (syncTimer) clearTimeout(syncTimer);
+    flushDraft(latestCtx || ctx, roundKey);
+  }
 
   if (timerHandle) clearInterval(timerHandle);
   const paint = () => {
