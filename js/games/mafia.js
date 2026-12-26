@@ -194,7 +194,7 @@ export function render(container, ctx) {
       container.append(el("p", "You are out of the game. Watch quietly until the end.", "note"));
     } else if (role === "Mafia") {
       const mateIds = Object.keys(room.roles).filter((i) => room.roles[i] === "Mafia" && i !== my);
-      const mateNames = mateIds.map(nameOf).join(", ");
+      const mateNames = mateIds.map((id) => nameOf(id) + (players[id]?.alive === false ? " (out)" : "")).join(", ");
       const card = el("div", null, "role-card role-danger");
       card.append(
         el("div", "Your Secret Role", "role-kicker"),

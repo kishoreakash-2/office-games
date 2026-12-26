@@ -92,6 +92,7 @@ export function start(ctx) {
     roles: dealRound(playerIds),
     scores,
     rr: {
+      matchId: Date.now(),
       policeRevealed: false,
       guess: null,
       roundPts: null,
@@ -128,6 +129,7 @@ function makeGuess(ctx, suspectId) {
     phase: "reveal",
     scores,
     rr: {
+      matchId: room.rr?.matchId || 0,
       policeRevealed: true,
       guess: suspectId,
       roundPts,
@@ -156,6 +158,7 @@ function nextRound(ctx) {
     round: currentRound + 1,
     roles: dealRound(playerIds),
     rr: {
+      matchId: room.rr?.matchId || 0,
       policeRevealed: false,
       guess: null,
       roundPts: null,
@@ -166,6 +169,7 @@ function nextRound(ctx) {
 }
 
 export function playAgain(ctx) {
+  chitOpenKey = null;
   ctx.updateRoom({
     phase: "lobby",
     roles: null,
@@ -192,7 +196,7 @@ export function render(container, ctx) {
   // Never reveal Rani when only 4 players, otherwise Police only has 1 choice!
   const showRani = playerIds.length >= 5 && (room.options?.revealRani || "no") === "yes";
 
-  const key = `${ctx.code}-${roundNum}`;
+  const key = `${ctx.code}-${rr.matchId || 0}-${roundNum}`;
   const isOpen = chitOpenKey === key;
 
   if (room.phase === "chit" || room.phase === "catch") {

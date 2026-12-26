@@ -593,7 +593,8 @@ function render() {
   // Preserve active NPAT input DOM when only remote data changed
   if (room && room.game === "npat" && room.phase === "play") {
     const existing = document.getElementById("npat-play-root");
-    if (existing && existing.dataset.key === `${code}-${room.round || 1}`) {
+    const expectedKey = `${code}-${room.npat?.matchId || 0}-${room.round || 1}`;
+    if (existing && existing.dataset.key === expectedKey) {
       const game = getGame("npat");
       game.render(existing.parentElement, makeCtx());
       return;

@@ -132,6 +132,7 @@ export function start(ctx) {
     round: 1,
     scores,
     npat: {
+      matchId: Date.now(),
       letter,
       used: [letter],
       stopBy: null,
@@ -146,6 +147,8 @@ export function start(ctx) {
 
 export function playAgain(ctx) {
   cleanup();
+  draft = { key: null, name: "", place: "", animal: "", thing: "" };
+  autoEndedKey = null;
   ctx.updateRoom({
     phase: "lobby",
     scores: null,
@@ -196,6 +199,7 @@ function commitAndAdvance(ctx) {
     round: roundNum + 1,
     scores,
     npat: {
+      matchId: npat.matchId || 0,
       letter,
       used,
       stopBy: null,
@@ -207,12 +211,13 @@ function commitAndAdvance(ctx) {
 }
 
 export function render(container, ctx) {
+  latestCtx = ctx;
   const { room, my, isHost, playerIds, nameOf } = ctx;
   const npat = room.npat || {};
   const roundNum = room.round || 1;
   const totalRounds = Number(room.options?.totalRounds || 5);
   const letter = npat.letter || "A";
-  const roundKey = `${ctx.code}-${roundNum}`;
+  const roundKey = `${ctx.code}-${npat.matchId || 0}-${roundNum}`;
 
   if (room.phase === "play") {
     // Avoid rebuilding focused inputs if Firebase sent an update for the same active round
@@ -277,13 +282,13 @@ export function render(container, ctx) {
         draft[key] = input.value;
         dot.className = "status-dot" + (startsWithLetter(draft[key], letter) ? " ok" : draft[key].trim() ? " bad" : "");
         const stopBtn = document.getElementById("npat-stop-btn");
-        if (stopBtn && !room.npat?.stopBy) {
+        if (stopBtn && !latestCtx?.room?.npat?.stopBy) {
           stopBtn.disabled = !allValidCheck();
         }
         if (syncTimer) clearTimeout(syncTimer);
-        syncTimer = setTimeout(() => flushDraft(ctx, roundKey), 350);
+        syncTimer = setTimeout(() => flushDraft(latestCtx || ctx, roundKey), 350);
       });
-      input.addEventListener("blur", () => flushDraft(ctx, roundKey));
+      input.addEventListener("blur", () => flushDraft(latestCtx || ctx, roundKey));
 
       dot.className = "status-dot" + (startsWithLetter(draft[key], letter) ? " ok" : draft[key].trim() ? " bad" : "");
       wrap.append(topRow, input);
