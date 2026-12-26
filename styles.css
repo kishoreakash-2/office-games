@@ -1,0 +1,1215 @@
+:root {
+  --bg: #151112;
+  --bg-glow: #291b1c;
+  --surface: #211b1c;
+  --surface-elev: #2b2325;
+  --surface-input: #171314;
+  --line: rgba(242, 230, 204, 0.12);
+  --line-strong: rgba(242, 230, 204, 0.24);
+  --text: #f2e6cc;
+  --muted: #b0a088;
+  --red: #c92a3e;
+  --red-hover: #df374d;
+  --gold: #d4a24c;
+  --good: #3d9b76;
+  --active-accent: var(--red);
+  --radius: 14px;
+  --radius-sm: 10px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% -10%, var(--bg-glow), transparent 70%),
+    var(--bg);
+  color: var(--text);
+  font-family: "Hind", system-ui, -apple-system, sans-serif;
+  line-height: 1.45;
+  transition: background-color 0.5s ease;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.day {
+  --bg: #3b322e;
+  --bg-glow: #584a42;
+  --surface: #473d38;
+  --surface-elev: #544842;
+  --surface-input: #342c28;
+}
+
+.app-shell {
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+}
+
+/* Brand Header */
+.site-head {
+  padding: 12px 0 18px;
+}
+
+.brand-title {
+  font-family: "Special Elite", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2.15rem, 7vw, 2.85rem);
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  color: var(--red);
+  margin: 0;
+}
+
+.brand-sub {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.98rem;
+}
+
+h2, h3 {
+  font-family: "Special Elite", Georgia, serif;
+  font-weight: 400;
+  margin: 4px 0 10px;
+  letter-spacing: 0.01em;
+}
+
+h2 {
+  font-size: 1.55rem;
+}
+
+/* Surfaces */
+.surface {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+}
+
+.name-card {
+  padding: 14px 16px;
+}
+
+.field-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.input,
+.select {
+  width: 100%;
+  font: inherit;
+  font-size: 1rem;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-input);
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.input::placeholder {
+  color: rgba(176, 160, 136, 0.55);
+}
+
+.input:focus,
+.select:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(212, 162, 76, 0.18);
+}
+
+.select {
+  cursor: pointer;
+}
+
+.code-input {
+  font-family: "Special Elite", Georgia, serif;
+  font-size: 1.65rem;
+  letter-spacing: 0.35em;
+  text-align: center;
+  text-transform: uppercase;
+  padding: 12px;
+}
+
+/* Mode Tabs */
+.mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 5px;
+  background: var(--surface-input);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  margin-bottom: 16px;
+}
+
+.mode-tab {
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s;
+}
+
+.mode-tab:hover {
+  color: var(--text);
+}
+
+.mode-tab.on {
+  background: var(--surface-elev);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+/* Section Headers */
+.section-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 14px 2px 10px;
+}
+
+.section-head {
+  font-family: "Special Elite", Georgia, serif;
+  font-weight: 400;
+  font-size: 1.2rem;
+  margin: 14px 0 8px;
+  color: var(--text);
+}
+
+.section-row .section-head {
+  margin: 0;
+}
+
+.section-meta {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.section-meta.ready {
+  color: #6bcfa5;
+}
+
+.panel-title {
+  font-size: 1.2rem;
+  margin: 0 0 10px;
+}
+
+/* Game Selection Grid */
+.game-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+@media (min-width: 520px) {
+  .game-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .game-grid .game-card:last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
+}
+
+.game-card {
+  position: relative;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform 0.14s ease, border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+}
+
+.game-card:hover {
+  background: var(--surface-elev);
+  border-color: var(--line-strong);
+  transform: translateY(-1px);
+}
+
+.game-card:active {
+  transform: scale(0.99);
+}
+
+.game-card.selected {
+  background: var(--surface-elev);
+  border-color: var(--game-accent, var(--red));
+  box-shadow:
+    inset 0 0 0 1px var(--game-accent, var(--red)),
+    0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.gc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gc-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgba(242, 230, 204, 0.06);
+  color: var(--game-accent, var(--gold));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.game-card.selected .gc-icon {
+  background: var(--game-accent, var(--red));
+  color: #fff;
+}
+
+.ico {
+  width: 21px;
+  height: 21px;
+}
+
+.gc-players {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: rgba(242, 230, 204, 0.06);
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.gc-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gc-title {
+  font-family: "Special Elite", Georgia, serif;
+  font-size: 1.18rem;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.gc-tag {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--game-accent, var(--gold));
+  letter-spacing: 0.03em;
+}
+
+.gc-desc {
+  margin-top: 4px;
+  font-size: 0.87rem;
+  color: var(--muted);
+  line-height: 1.38;
+}
+
+/* Setup Card & Options */
+.setup-card {
+  border-top: 3px solid var(--game-accent, var(--red));
+}
+
+.setup-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.setup-kicker {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.setup-title {
+  font-size: 1.35rem;
+  margin: 2px 0 0;
+}
+
+.opts-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 10px 0 14px;
+}
+
+.opt-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.opt-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-input);
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.chip:hover {
+  color: var(--text);
+  border-color: var(--text);
+}
+
+.chip.on {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #19130c;
+  font-weight: 600;
+}
+
+/* Rules Details */
+.rules-details,
+.ref-details {
+  margin: 10px 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-input);
+  padding: 10px 12px;
+}
+
+.surface-rules {
+  background: var(--surface);
+}
+
+.rules-details summary,
+.ref-details summary {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+}
+
+.rules-list {
+  margin: 8px 0 2px;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 0.88rem;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Buttons */
+.btn {
+  width: 100%;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 13px 16px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-align: center;
+  color: var(--text);
+  background: var(--surface-elev);
+  transition: transform 0.12s ease, background 0.18s ease, opacity 0.18s;
+  margin-bottom: 8px;
+}
+
+.btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn.go {
+  background: var(--red);
+  color: #fff;
+}
+
+.btn.go:hover:not(:disabled) {
+  background: var(--red-hover);
+}
+
+.btn.ghost {
+  background: var(--surface-input);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+}
+
+.btn.ghost.on {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+
+.create-cta {
+  margin-bottom: 0;
+  margin-top: 4px;
+}
+
+/* Room Top Bar */
+.room-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0 14px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 16px;
+}
+
+.room-info {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.tb-code {
+  font-family: "Special Elite", Georgia, serif;
+  font-size: 1.25rem;
+  letter-spacing: 0.14em;
+  color: var(--red);
+}
+
+.tb-meta {
+  font-size: 0.88rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tb-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.tb-btn {
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.tb-btn:hover {
+  background: var(--surface-elev);
+}
+
+/* Lobby */
+.lobby-code-card {
+  text-align: center;
+  padding: 20px 16px;
+}
+
+.phase-tag {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+
+.code {
+  font-family: "Special Elite", Georgia, serif;
+  font-size: clamp(2.8rem, 12vw, 3.6rem);
+  letter-spacing: 0.28em;
+  color: var(--red);
+  line-height: 1.1;
+  padding-left: 0.28em;
+  margin: 4px 0;
+}
+
+.share-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.share-row .btn {
+  margin-bottom: 0;
+  padding: 10px 12px;
+  font-size: 0.9rem;
+}
+
+.player-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.player-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.player-row.is-me {
+  border-color: rgba(212, 162, 76, 0.4);
+}
+
+.player-name {
+  font-weight: 600;
+}
+
+.player-tags {
+  display: flex;
+  gap: 5px;
+}
+
+/* Badges */
+.badge {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.03em;
+  background: rgba(242, 230, 204, 0.12);
+  color: var(--text);
+}
+
+.badge-soft {
+  background: rgba(242, 230, 204, 0.08);
+  color: var(--muted);
+}
+
+.badge-gold {
+  background: rgba(212, 162, 76, 0.2);
+  color: #f0c97a;
+}
+
+.badge-good {
+  background: rgba(61, 155, 118, 0.22);
+  color: #7ee0b8;
+}
+
+.badge-danger {
+  background: rgba(201, 42, 62, 0.24);
+  color: #ff9ba8;
+}
+
+/* Notes & Callouts */
+.note {
+  color: var(--muted);
+  font-size: 0.92rem;
+  margin: 8px 0;
+}
+
+.center {
+  text-align: center;
+}
+
+.callout,
+.msg-banner {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  margin: 10px 0 14px;
+  font-size: 0.95rem;
+}
+
+.callout-danger,
+.msg-banner.err {
+  background: rgba(201, 42, 62, 0.16);
+  border-color: rgba(201, 42, 62, 0.45);
+  color: #ffb1bb;
+}
+
+.callout-good {
+  background: rgba(61, 155, 118, 0.16);
+  border-color: rgba(61, 155, 118, 0.45);
+  color: #9debc9;
+}
+
+.callout-gold {
+  background: rgba(212, 162, 76, 0.16);
+  border-color: rgba(212, 162, 76, 0.45);
+  color: #f5d38e;
+}
+
+/* Pickers */
+.picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+
+.pick-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.pick-btn:hover {
+  background: var(--surface-elev);
+}
+
+.pick-btn.on {
+  border-color: var(--red);
+  box-shadow: inset 0 0 0 1px var(--red);
+  background: rgba(201, 42, 62, 0.15);
+}
+
+.pick-name {
+  font-weight: 600;
+}
+
+.pick-meta {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+/* Role Cards & Secret Chits */
+.role-card {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin: 10px 0 14px;
+  text-align: center;
+}
+
+.role-danger {
+  border-color: rgba(201, 42, 62, 0.55);
+  background: rgba(201, 42, 62, 0.1);
+}
+
+.role-gold {
+  border-color: rgba(212, 162, 76, 0.5);
+  background: rgba(212, 162, 76, 0.08);
+}
+
+.role-kicker {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.role-title {
+  font-family: "Special Elite", Georgia, serif;
+  font-size: 2rem;
+  margin: 4px 0;
+  color: var(--text);
+}
+
+.role-desc {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+/* Raja Rani Court Strip & Chit */
+.court-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.court-cell {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  text-align: center;
+}
+
+.court-cell.gold {
+  border-color: rgba(212, 162, 76, 0.45);
+}
+
+.court-cell.good {
+  border-color: rgba(61, 155, 118, 0.45);
+}
+
+.court-role {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.court-name {
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.chit-card {
+  width: 100%;
+  min-height: 150px;
+  border: 2px dashed var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  padding: 24px 16px;
+  margin: 12px 0 16px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  transition: transform 0.14s, border-color 0.2s, background 0.2s;
+}
+
+.chit-card:hover {
+  background: var(--surface-elev);
+}
+
+.chit-card.open {
+  border-style: solid;
+}
+
+.chit-card.tone-gold {
+  border-color: var(--gold);
+  background: rgba(212, 162, 76, 0.12);
+}
+
+.chit-card.tone-good {
+  border-color: var(--good);
+  background: rgba(61, 155, 118, 0.12);
+}
+
+.chit-card.tone-danger {
+  border-color: var(--red);
+  background: rgba(201, 42, 62, 0.14);
+}
+
+.chit-kicker {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.chit-hidden {
+  font-family: "Special Elite", Georgia, serif;
+  font-size: 1.3rem;
+}
+
+.chit-role {
+  font-family: "Special Elite", Georgia, serif;
+  font-size: 2.15rem;
+  line-height: 1.1;
+}
+
+.chit-sub {
+  font-size: 0.85rem;
+  color: var(--muted);
+  max-width: 300px;
+}
+
+.suspect-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.suspect-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* Reveals & Leaderboard */
+.reveal-list,
+.leaderboard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 0 16px;
+}
+
+.reveal-row,
+.lb-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.reveal-row.dead {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+.reveal-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.reveal-name {
+  font-weight: 600;
+}
+
+.reveal-pts {
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.lb-row.lead {
+  border-color: rgba(212, 162, 76, 0.5);
+  background: rgba(212, 162, 76, 0.1);
+}
+
+.lb-row.me {
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+
+.lb-rank {
+  width: 24px;
+  font-family: "Special Elite", Georgia, serif;
+  color: var(--muted);
+}
+
+.lb-name {
+  flex: 1;
+  font-weight: 600;
+}
+
+.lb-score {
+  font-weight: 700;
+  color: var(--gold);
+}
+
+/* NPAT */
+.npat-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.letter-tile {
+  width: 68px;
+  height: 68px;
+  border-radius: var(--radius);
+  background: var(--red);
+  color: #fff;
+  font-family: "Special Elite", Georgia, serif;
+  font-size: 2.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 8px 20px rgba(201, 42, 62, 0.35);
+}
+
+.npat-meta h2 {
+  margin: 0;
+}
+
+.npat-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.npat-field {
+  display: block;
+}
+
+.npat-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.npat-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(242, 230, 204, 0.16);
+}
+
+.status-dot.ok {
+  background: #5fd1a2;
+}
+
+.status-dot.bad {
+  background: #ff7e8f;
+}
+
+.score-block {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+.score-cat {
+  font-size: 1rem;
+  margin: 0 0 8px;
+  color: var(--gold);
+}
+
+.score-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface-input);
+  border: 1px solid transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  margin-bottom: 6px;
+}
+
+.score-row:last-child {
+  margin-bottom: 0;
+}
+
+.score-row.clickable {
+  cursor: pointer;
+}
+
+.score-row.clickable:hover {
+  border-color: var(--line-strong);
+}
+
+.score-left {
+  display: flex;
+  flex-direction: column;
+}
+
+.score-player {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.score-word {
+  font-weight: 600;
+}
+
+.score-word.veto {
+  text-decoration: line-through;
+  color: #ff9ba8;
+}
+
+/* Timers & Charades */
+.timer-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin: 10px 0 14px;
+  text-align: center;
+}
+
+.timer-clock {
+  font-family: "Special Elite", Georgia, serif;
+  font-size: 2.3rem;
+  line-height: 1;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.timer-clock.urgent {
+  color: #ff7e8f;
+}
+
+.timer-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--surface-input);
+  overflow: hidden;
+}
+
+.timer-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--gold);
+  transition: width 0.25s linear, background-color 0.25s;
+}
+
+.timer-fill.urgent {
+  background: var(--red);
+}
+
+.movie-card {
+  background: var(--surface);
+  border: 1px solid rgba(212, 162, 76, 0.45);
+  border-radius: var(--radius);
+  padding: 24px 16px;
+  margin: 12px 0 14px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.movie-clue {
+  border-color: var(--line-strong);
+}
+
+.movie-kicker {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.movie-title {
+  font-family: "Special Elite", Georgia, serif;
+  font-size: clamp(1.6rem, 6vw, 2.2rem);
+  line-height: 1.2;
+}
+
+.movie-sub {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+/* Otran Locations Grid */
+.loc-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.loc-chip {
+  font: inherit;
+  font-size: 0.82rem;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.loc-chip.clickable {
+  cursor: pointer;
+  color: var(--text);
+  border-color: var(--line-strong);
+}
+
+.loc-chip.clickable:hover {
+  border-color: var(--gold);
+  background: var(--surface-elev);
+}
+
+.host-bar {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}

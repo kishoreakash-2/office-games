@@ -1,0 +1,20 @@
+import * as mafia from "./games/mafia.js";
+import * as rajarani from "./games/rajarani.js";
+import * as npat from "./games/npat.js";
+import * as charades from "./games/charades.js";
+import * as otran from "./games/otran.js";
+
+export const GAMES = [mafia, rajarani, npat, charades, otran];
+
+export const GAME_MAP = Object.fromEntries(GAMES.map((g) => [g.meta.id, g]));
+
+export const DEFAULT_GAME_ID = "mafia";
+
+export function getGame(id) {
+  return GAME_MAP[id] || GAME_MAP[DEFAULT_GAME_ID];
+}
+
+export function getDefaultOptions(id) {
+  const game = getGame(id);
+  return { ...(game.meta.defaultOptions || {}) };
+}
