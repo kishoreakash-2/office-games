@@ -26,24 +26,24 @@ export const meta = {
 const BOSS_MODES = {
   chill: {
     label: "Chill",
-    awayMs: [6500, 10500],
-    warnMs: 2100,
+    awayMs: [12000, 19000],
+    warnMs: 2200,
     watchMs: [2000, 3200],
     graceMs: 550
   },
   normal: {
     label: "Normal",
-    awayMs: [4200, 7800],
-    warnMs: 1650,
-    watchMs: [2400, 3900],
-    graceMs: 420
+    awayMs: [9000, 15000],
+    warnMs: 1800,
+    watchMs: [2400, 3800],
+    graceMs: 450
   },
   micro: {
     label: "Micromanager",
-    awayMs: [2600, 5200],
-    warnMs: 1250,
-    watchMs: [2800, 4400],
-    graceMs: 320
+    awayMs: [6000, 10000],
+    warnMs: 1400,
+    watchMs: [2800, 4200],
+    graceMs: 350
   }
 };
 
@@ -190,7 +190,9 @@ export function renderSolo(container, rawOpts, onExit) {
   const opts = { ...meta.defaultOptions, ...(rawOpts || {}) };
   const bossCfg = BOSS_MODES[opts.boss] || BOSS_MODES.normal;
   const disguise = DISGUISES[opts.disguise] || DISGUISES.sheet;
-  const baseStepMs = opts.speed === "fast" ? 98 : 132;
+  const baseStepMs = opts.speed === "fast" ? 155 : 210;
+  const minStepMs = opts.speed === "fast" ? 68 : 82;
+  const currentStepMs = () => Math.max(minStepMs, baseStepMs - score * 0.22);
 
   // Game state
   let rafId = null;
@@ -428,8 +430,7 @@ export function renderSolo(container, rawOpts, onExit) {
     if (mode === "playing") {
       tickManager(dt);
       if (mode === "playing" && tab === "snake") {
-        const speedFactor = Math.max(0.62, 1 - foodCount * 0.014);
-        const stepMs = baseStepMs * speedFactor;
+        const stepMs = currentStepMs();
         moveAccum += dt;
         while (moveAccum >= stepMs && mode === "playing") {
           moveAccum -= stepMs;
@@ -491,8 +492,9 @@ export function renderSolo(container, rawOpts, onExit) {
   const scoreEl = el("span", "Score: 0", "mgr-hud-item");
   const bestEl = el("span", `Best: ${best}`, "mgr-hud-item gold");
   const escEl = el("span", "Escapes: 0", "mgr-hud-item");
+  const spdEl = el("span", "Speed: 1.0x", "mgr-hud-item");
   const lenEl = el("span", "Length: 3", "mgr-hud-item");
-  hud.append(scoreEl, bestEl, escEl, lenEl);
+  hud.append(scoreEl, bestEl, escEl, spdEl, lenEl);
   root.append(hud);
 
   const toastEl = el("div", "", "mgr-toast");
@@ -650,6 +652,7 @@ export function renderSolo(container, rawOpts, onExit) {
     scoreEl.textContent = `Score: ${score}`;
     bestEl.textContent = `Best: ${best}`;
     escEl.textContent = `Escapes: ${escapes}`;
+    spdEl.textContent = `Speed: ${(baseStepMs / currentStepMs()).toFixed(1)}x`;
     lenEl.textContent = `Length: ${snake.length}`;
   }
 
