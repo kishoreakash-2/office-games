@@ -10,6 +10,7 @@ Real-time multiplayer party games hub plus a solo stealth office arcade game —
 - **Raja Rani** (4–10 players) — Classic Tamil chit game (*Raja, Rani, Police, Thirudan*, plus royal court roles for 5–10 players) with fold-to-hide secret chits, two-tap accusation confirmation, and multi-round scoring. (At 4 players, Rani stays hidden automatically so the Police always chooses between 2 suspects.)
 - **Name Place Animal Thing** (2–15 players) — Non-repeating A–Z word race with live debounced sync, `STOP!` countdown, automatic unique (10) / shared (5) / invalid (0) scoring, and host tap-to-veto.
 - **Dumb Charades — Kollywood Edition** (3–15 players) — 74 curated Tamil movie titles (*All Mix*, *80s–00s*, *2010s+*, *Comedy*), turn timers, skips, and rotating actors.
+- **UNO Flip** (2–10 players) — Full 112-card double-sided deck with **Light Side** (Red, Yellow, Green, Blue) and **Dark Side** (Pink, Teal, Orange, Purple), `FLIP` cards that flip every hand and the deck simultaneously, *Draw 5*, *Skip All*, *Wild Draw Color*, UNO call/catch (+2), and quick or 250/500-point matches.
 - **Escape the Manager** (Solo · 1 player) — Play infinity wrap-around Snake while the manager is away. Hit **Shift**, **Tab**, **Space**, or tap **Act Working** when footsteps approach to switch to a fake spreadsheet, code editor, or email draft and earn +50 stealth bonuses! High score is saved locally.
 - **Vouching** (Solo · 1 player) — Cross-check paper payment vouchers against the ledger list by **date**, **vendor name**, and **₹ amount**. Link matching ledger rows for a bonus and stamp each voucher as *Match*, *Amount Diff*, *Date Diff*, or *Not in List*.
 
@@ -17,7 +18,7 @@ Real-time multiplayer party games hub plus a solo stealth office arcade game —
 
 ```text
 index.html          # Semantic shell, metadata, Open Graph tags, inline SVG favicon
-styles.css          # Responsive warm dark theme + Escape the Manager & Vouching UI
+styles.css          # Responsive warm dark theme + game UIs
 js/
   app.js            # Hub UI, Create/Join flow, solo launcher, invite hash (#CODE), lobby
   firebase.js       # Firebase Realtime Database setup
@@ -28,6 +29,7 @@ js/
     rajarani.js
     npat.js
     charades.js
+    unoflip.js
     manager.js
     vouching.js
 ```

@@ -2,10 +2,11 @@ import * as mafia from "./games/mafia.js";
 import * as rajarani from "./games/rajarani.js";
 import * as npat from "./games/npat.js";
 import * as charades from "./games/charades.js";
+import * as unoflip from "./games/unoflip.js";
 import * as manager from "./games/manager.js";
 import * as vouching from "./games/vouching.js";
 
-export const GAMES = [mafia, rajarani, npat, charades, manager, vouching];
+export const GAMES = [mafia, rajarani, npat, charades, unoflip, manager, vouching];
 
 export const MULTIPLAYER_GAMES = GAMES.filter((g) => !g.meta.solo);
 

@@ -2542,6 +2542,416 @@ h2 {
   }
 }
 
+/* ===== UNO Flip (Double-Sided Card Game) ===== */
+body.uf-light {
+  --bg: #1e1918;
+  --bg-glow: #3a2d24;
+}
+
+body.uf-dark {
+  --bg: #0c0a12;
+  --bg-glow: #281530;
+}
+
+.app-shell:has(.uf-game) {
+  max-width: 780px;
+}
+
+.uf-game {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.uf-side-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+
+.uf-side-bar.side-light {
+  background: rgba(242, 230, 204, 0.1);
+  border-color: rgba(212, 162, 76, 0.45);
+}
+
+.uf-side-bar.side-dark {
+  background: rgba(128, 48, 130, 0.24);
+  border-color: rgba(216, 98, 190, 0.55);
+}
+
+.uf-side-badge {
+  font-family: "Special Elite", Georgia, serif;
+  font-size: 0.9rem;
+  letter-spacing: 0.1em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #19130c;
+}
+
+.uf-side-bar.side-dark .uf-side-badge {
+  background: #d14ea0;
+  color: #fff;
+}
+
+.uf-turn-label {
+  font-weight: 700;
+  font-size: 0.96rem;
+}
+
+.uf-dir-badge {
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* Opponents strip */
+.uf-opponents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.uf-opp {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 0.84rem;
+}
+
+.uf-opp.active {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(212, 162, 76, 0.25);
+}
+
+.uf-opp.catchable {
+  border-color: var(--red);
+  background: rgba(201, 42, 62, 0.18);
+}
+
+.uf-opp-name {
+  font-weight: 600;
+}
+
+.uf-opp-count {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.uf-catch-btn {
+  border: 0;
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff;
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+
+.uf-log {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+/* Center table */
+.uf-table {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 18px 14px;
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid var(--line);
+}
+
+.uf-deck {
+  width: 96px;
+  height: 138px;
+  border-radius: 12px;
+  border: 3px solid #f2e6cc;
+  background: linear-gradient(145deg, #2c2426, #161112);
+  color: var(--text);
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+}
+
+.uf-deck.side-dark {
+  border-color: #d4a24c;
+  background: linear-gradient(145deg, #2a1833, #110c17);
+}
+
+.uf-deck:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.uf-deck.ready {
+  box-shadow: 0 0 0 3px var(--gold), 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+.uf-deck.ready:hover {
+  transform: translateY(-3px);
+}
+
+.uf-deck-title {
+  font-family: "Special Elite", Georgia, serif;
+  font-size: 1.05rem;
+  letter-spacing: 0.1em;
+}
+
+.uf-deck-count {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.uf-color-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.uf-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  display: inline-block;
+}
+
+/* UNO Cards */
+.uf-card {
+  position: relative;
+  width: 96px;
+  height: 138px;
+  border-radius: 12px;
+  border: 3px solid #f2e6cc;
+  padding: 0;
+  font: inherit;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+  transition: transform 0.14s ease, box-shadow 0.2s, opacity 0.2s;
+  flex-shrink: 0;
+}
+
+.uf-card.side-dark {
+  border-color: #d4a24c;
+}
+
+.uf-card.clickable {
+  cursor: pointer;
+}
+
+.uf-card.clickable:disabled {
+  opacity: 0.48;
+  cursor: default;
+  filter: saturate(0.75);
+}
+
+.uf-card.clickable.playable {
+  opacity: 1;
+  box-shadow: 0 0 0 2px #f2e6cc, 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+.uf-card.clickable.playable:hover {
+  transform: translateY(-6px) scale(1.03);
+}
+
+.uf-card.drawn {
+  box-shadow: 0 0 0 3px var(--gold), 0 10px 22px rgba(212, 162, 76, 0.35);
+}
+
+.uf-oval {
+  position: absolute;
+  width: 72px;
+  height: 108px;
+  border-radius: 50%;
+  border: 2px solid rgba(242, 230, 204, 0.38);
+  background: rgba(255, 255, 255, 0.14);
+  transform: rotate(22deg);
+  pointer-events: none;
+}
+
+.uf-center {
+  position: relative;
+  font-family: "Special Elite", Georgia, serif;
+  font-size: 2rem;
+  line-height: 1;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  z-index: 1;
+}
+
+.uf-center.sm {
+  font-size: 1.25rem;
+}
+
+.uf-sub {
+  position: relative;
+  z-index: 1;
+  margin-top: 4px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+.uf-pip-tl,
+.uf-pip-br {
+  position: absolute;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  z-index: 1;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.uf-pip-tl { top: 6px; left: 7px; }
+.uf-pip-br { bottom: 6px; right: 7px; transform: rotate(180deg); }
+
+/* Light Side Card Colors */
+.col-r { background: linear-gradient(155deg, #d9384c, #9e1b2d); }
+.col-y { background: linear-gradient(155deg, #e2ac2b, #b07d0f); }
+.col-g { background: linear-gradient(155deg, #2d9e6b, #1a6946); }
+.col-b { background: linear-gradient(155deg, #2f74c0, #1b4b82); }
+
+/* Dark Side Card Colors */
+.col-p { background: linear-gradient(155deg, #d94695, #941c60); }
+.col-t { background: linear-gradient(155deg, #1aa3ad, #0d636e); }
+.col-o { background: linear-gradient(155deg, #e07124, #9e430b); }
+.col-u { background: linear-gradient(155deg, #8b47c9, #522085); }
+
+/* Wild Card */
+.col-w {
+  background: conic-gradient(from 35deg, #d9384c, #e2ac2b, #2d9e6b, #2f74c0, #d9384c);
+}
+
+.uf-card.side-dark.col-w {
+  background: conic-gradient(from 35deg, #d94695, #e07124, #1aa3ad, #8b47c9, #d94695);
+}
+
+/* Wild Color Picker */
+.uf-wild-picker {
+  background: var(--surface);
+  border: 2px solid var(--gold);
+  border-radius: var(--radius);
+  padding: 14px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.uf-color-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.uf-color-btn {
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-radius: 10px;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  padding: 12px 6px;
+  cursor: pointer;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.uf-color-btn:hover {
+  filter: brightness(1.1);
+}
+
+.uf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.uf-actions .btn {
+  width: auto;
+  min-width: 150px;
+  margin-bottom: 0;
+  padding: 10px 18px;
+}
+
+.uf-uno-btn {
+  letter-spacing: 0.05em;
+}
+
+/* Player Hand */
+.uf-hand {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding: 6px 0 12px;
+}
+
+@media (max-width: 480px) {
+  .uf-card,
+  .uf-deck {
+    width: 78px;
+    height: 114px;
+    border-radius: 10px;
+  }
+  .uf-oval {
+    width: 58px;
+    height: 88px;
+  }
+  .uf-center {
+    font-size: 1.55rem;
+  }
+  .uf-center.sm {
+    font-size: 1rem;
+  }
+  .uf-sub {
+    font-size: 0.58rem;
+  }
+  .uf-color-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 :focus-visible {
   outline: 3px solid var(--gold);
   outline-offset: 2px;

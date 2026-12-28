@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <radialGradient id="ufglow" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#2c2030"/>
+      <stop offset="100%" stop-color="#151112"/>
+    </radialGradient>
+    <linearGradient id="lightArc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f2e6cc" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#d4a24c"/>
+      <stop offset="100%" stop-color="#f2e6cc" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#ufglow)"/>
+  <!-- Subtle split aura: warm left (Light), cool deep right (Dark) -->
+  <circle cx="215" cy="185" r="145" fill="#d94155" opacity="0.14"/>
+  <circle cx="425" cy="185" r="145" fill="#20a4a4" opacity="0.16"/>
+
+  <!-- Left fanned Light Side cards -->
+  <g transform="translate(178,186) rotate(-20)">
+    <rect x="-52" y="-76" width="104" height="152" rx="12" fill="#f2e6cc" stroke="#151112" stroke-width="3"/>
+    <rect x="-44" y="-68" width="88" height="136" rx="8" fill="#2b6cb0"/>
+    <ellipse cx="0" cy="0" rx="32" ry="50" transform="rotate(24)" fill="#f2e6cc" opacity="0.92"/>
+    <circle cx="0" cy="0" r="14" fill="#2b6cb0"/>
+  </g>
+  <g transform="translate(226,180) rotate(-8)">
+    <rect x="-54" y="-78" width="108" height="156" rx="12" fill="#f2e6cc" stroke="#151112" stroke-width="3"/>
+    <rect x="-46" y="-70" width="92" height="140" rx="8" fill="#c92a3e"/>
+    <ellipse cx="0" cy="0" rx="33" ry="52" transform="rotate(24)" fill="#f2e6cc" opacity="0.95"/>
+    <path d="M-12 -14 L12 -14 L2 -2 L12 12 L-12 12 L-2 -2 Z" fill="#c92a3e"/>
+  </g>
+
+  <!-- Right fanned Dark Side cards -->
+  <g transform="translate(462,186) rotate(20)">
+    <rect x="-52" y="-76" width="104" height="152" rx="12" fill="#18141c" stroke="#d4a24c" stroke-width="2.5"/>
+    <rect x="-44" y="-68" width="88" height="136" rx="8" fill="#d96b27"/>
+    <ellipse cx="0" cy="0" rx="32" ry="50" transform="rotate(-24)" fill="#18141c" opacity="0.9"/>
+    <circle cx="0" cy="0" r="14" fill="#d96b27"/>
+  </g>
+  <g transform="translate(414,180) rotate(8)">
+    <rect x="-54" y="-78" width="108" height="156" rx="12" fill="#18141c" stroke="#d4a24c" stroke-width="2.5"/>
+    <rect x="-46" y="-70" width="92" height="140" rx="8" fill="#1b9aaa"/>
+    <ellipse cx="0" cy="0" rx="33" ry="52" transform="rotate(-24)" fill="#18141c" opacity="0.92"/>
+    <path d="M-14 -4 L6 -4 L6 -12 L18 0 L6 12 L6 4 L-14 4 Z" fill="#1b9aaa"/>
+  </g>
+
+  <!-- Center Double-Sided FLIP Card -->
+  <g transform="translate(320,174)">
+    <rect x="-60" y="-86" width="120" height="172" rx="14" fill="#f2e6cc" stroke="#d4a24c" stroke-width="3"/>
+    <!-- Left half: Light (Yellow/Green) -->
+    <path d="M-50 -76 H0 V76 H-50 Q-52 76 -52 74 V-74 Q-52 -76 -50 -76 Z" fill="#e0a92b"/>
+    <!-- Right half: Dark (Magenta/Purple) -->
+    <path d="M0 -76 H50 Q52 -76 52 -74 V74 Q52 76 50 76 H0 Z" fill="#b83280"/>
+    <!-- Center vertical divider -->
+    <line x1="0" y1="-78" x2="0" y2="78" stroke="#151112" stroke-width="3"/>
+    <!-- Center flip arrows emblem -->
+    <circle cx="0" cy="0" r="34" fill="#151112" stroke="#d4a24c" stroke-width="3"/>
+    <path d="M-16 -7 H12 M12 -7 L4 -15 M12 -7 L4 1" stroke="#f2e6cc" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M16 7 H-12 M-12 7 L-4 15 M-12 7 L-4 -1" stroke="#f0c259" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Motion Flip Arcs -->
+  <path d="M180 68 Q320 12 460 68" stroke="url(#lightArc)" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <path d="M460 286 Q320 342 180 286" stroke="url(#lightArc)" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+</svg>
