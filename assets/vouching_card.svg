@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <radialGradient id="vglow" cx="50%" cy="46%" r="62%">
+      <stop offset="0%" stop-color="#352a21"/>
+      <stop offset="100%" stop-color="#151112"/>
+    </radialGradient>
+    <linearGradient id="vpaper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f5ecd6"/>
+      <stop offset="100%" stop-color="#e3d2ae"/>
+    </linearGradient>
+    <linearGradient id="vstamp" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d63f52"/>
+      <stop offset="100%" stop-color="#9e1e2e"/>
+    </linearGradient>
+    <linearGradient id="vgold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e5b864"/>
+      <stop offset="100%" stop-color="#9e7226"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#vglow)"/>
+  <!-- Back Ledger Register -->
+  <g transform="rotate(-5 260 190)">
+    <rect x="86" y="76" width="290" height="220" rx="10" fill="#231c1b" stroke="#d4a24c" stroke-width="2"/>
+    <rect x="102" y="92" width="258" height="188" rx="4" fill="#ede0c2"/>
+    <!-- Register column lines -->
+    <g stroke="#3d9b76" stroke-width="1.2" opacity="0.35">
+      <line x1="102" y1="120" x2="360" y2="120"/>
+      <line x1="102" y1="150" x2="360" y2="150"/>
+      <line x1="102" y1="180" x2="360" y2="180"/>
+      <line x1="102" y1="210" x2="360" y2="210"/>
+      <line x1="102" y1="240" x2="360" y2="240"/>
+      <line x1="168" y1="92" x2="168" y2="280"/>
+      <line x1="286" y1="92" x2="286" y2="280"/>
+    </g>
+    <!-- Header bar -->
+    <rect x="102" y="92" width="258" height="28" fill="#2f6f54" opacity="0.9"/>
+    <!-- Abstract ledger entries -->
+    <g stroke="#2a221f" stroke-width="3" stroke-linecap="round" opacity="0.65">
+      <line x1="114" y1="135" x2="154" y2="135"/>
+      <line x1="180" y1="135" x2="262" y2="135"/>
+      <line x1="298" y1="135" x2="346" y2="135"/>
+      <line x1="114" y1="165" x2="152" y2="165"/>
+      <line x1="180" y1="165" x2="270" y2="165"/>
+      <line x1="298" y1="165" x2="342" y2="165"/>
+      <line x1="114" y1="195" x2="156" y2="195"/>
+      <line x1="180" y1="195" x2="254" y2="195"/>
+      <line x1="298" y1="195" x2="348" y2="195"/>
+      <line x1="114" y1="225" x2="150" y2="225"/>
+      <line x1="180" y1="225" x2="268" y2="225"/>
+      <line x1="298" y1="225" x2="340" y2="225"/>
+    </g>
+    <!-- Emerald tick marks -->
+    <path d="M342 135 l5 5 l10 -12" stroke="#2f6f54" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M342 195 l5 5 l10 -12" stroke="#2f6f54" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M343 160 l10 10 M353 160 l-10 10" stroke="#c92a3e" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+  <!-- Front Paper Voucher Slip -->
+  <g transform="rotate(6 408 188)">
+    <rect x="292" y="64" width="246" height="218" rx="8" fill="url(#vpaper)" stroke="#151112" stroke-width="2.5"/>
+    <!-- Perforated top strip -->
+    <line x1="304" y1="98" x2="526" y2="98" stroke="#8b7352" stroke-width="2" stroke-dasharray="6 5"/>
+    <!-- Crimson header accent -->
+    <rect x="308" y="76" width="90" height="12" rx="3" fill="#c92a3e" opacity="0.85"/>
+    <rect x="462" y="76" width="58" height="12" rx="3" fill="#d4a24c" opacity="0.85"/>
+    <!-- Voucher lines -->
+    <g stroke="#2a221f" stroke-width="3" stroke-linecap="round" opacity="0.7">
+      <line x1="314" y1="122" x2="404" y2="122"/>
+      <line x1="314" y1="150" x2="496" y2="150"/>
+      <line x1="314" y1="178" x2="452" y2="178"/>
+      <line x1="314" y1="208" x2="420" y2="208"/>
+    </g>
+    <!-- Amount box -->
+    <rect x="314" y="226" width="128" height="36" rx="6" fill="#211b1c" opacity="0.09" stroke="#2a221f" stroke-width="1.5"/>
+    <!-- Checkmark seal on voucher -->
+    <g transform="translate(474,234) rotate(-14)">
+      <circle cx="0" cy="0" r="30" fill="none" stroke="#3d9b76" stroke-width="4" opacity="0.85"/>
+      <circle cx="0" cy="0" r="24" fill="none" stroke="#3d9b76" stroke-width="1.5" opacity="0.7"/>
+      <path d="M-11 1 l8 8 l16 -17" stroke="#3d9b76" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+  <!-- Antique Wooden Rubber Stamp -->
+  <g transform="translate(478,22) rotate(18)">
+    <rect x="-12" y="64" width="68" height="16" rx="4" fill="#2a221f" stroke="#d4a24c" stroke-width="2"/>
+    <rect x="-8" y="54" width="60" height="12" rx="3" fill="url(#vstamp)" stroke="#151112" stroke-width="1.8"/>
+    <path d="M12 54 C12 34, 32 34, 32 54" fill="url(#vgold)" stroke="#151112" stroke-width="1.8"/>
+    <circle cx="22" cy="24" r="14" fill="url(#vgold)" stroke="#151112" stroke-width="2"/>
+  </g>
+</svg>
