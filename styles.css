@@ -5474,6 +5474,454 @@ html[data-theme="dark"] .ludo-pulse-ring {
   }
 }
 
+/* ===== Citadels Revised Edition ===== */
+.app-shell:has(.ct-game) {
+  max-width: 860px;
+}
+
+.ct-game {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ct-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ct-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
+.ct-meta-pill.soft {
+  background: var(--surface-mint);
+  color: var(--good);
+  border-color: rgba(31, 111, 82, 0.3);
+}
+
+.ct-rank-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 2px 2px 4px;
+}
+
+.ct-rank-pill {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.ct-rank-pill.mine {
+  border-color: var(--gold);
+  color: var(--text);
+}
+
+.ct-rank-pill.active {
+  background: var(--coral);
+  border-color: var(--coral);
+  color: #162332;
+}
+
+.ct-rank-pill.faceup {
+  opacity: 0.52;
+  text-decoration: line-through;
+}
+
+.ct-rank-pill.killed {
+  background: rgba(217, 89, 68, 0.22);
+  border-color: rgba(217, 89, 68, 0.55);
+  color: #A63322;
+  text-decoration: line-through;
+}
+
+html[data-theme="dark"] .ct-rank-pill.killed {
+  color: #FFC5BC;
+}
+
+.ct-log {
+  margin: 0;
+  padding: 9px 13px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 0.87rem;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.ct-players-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+}
+
+.ct-player-card {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: var(--shadow-sm);
+}
+
+.ct-player-card.active {
+  border-color: var(--coral);
+  box-shadow: 0 0 0 3px rgba(246, 145, 118, 0.22), var(--shadow-sm);
+}
+
+.ct-player-card.is-me {
+  box-shadow: inset 3px 0 0 var(--gold), var(--shadow-sm);
+}
+
+.ct-player-card.active.is-me {
+  box-shadow: inset 3px 0 0 var(--gold), 0 0 0 3px rgba(246, 145, 118, 0.22);
+}
+
+.ct-pc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.86rem;
+}
+
+.ct-pc-name {
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ct-pc-res {
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ct-city-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ct-city-empty {
+  font-size: 0.74rem;
+  color: var(--muted);
+  opacity: 0.75;
+}
+
+.ct-city-chip {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--surface-input);
+  border: 1px solid var(--suit-col, var(--line-strong));
+  box-shadow: inset 3px 0 0 var(--suit-col, var(--line-strong));
+  color: var(--text);
+}
+
+/* Role Draft Grid */
+.ct-role-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.ct-role-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  text-align: left;
+  font: inherit;
+  padding: 11px 12px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line-strong);
+  border-top: 4px solid var(--suit-col, var(--navy));
+  background: var(--surface-input);
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 0.12s, border-color 0.16s, box-shadow 0.16s;
+}
+
+html[data-theme="dark"] .ct-role-btn {
+  border-top-color: var(--suit-col, var(--coral));
+}
+
+.ct-role-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--coral);
+  box-shadow: var(--shadow-md);
+}
+
+.ct-role-rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: #FCF8F3;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+html[data-theme="dark"] .ct-role-rank {
+  background: var(--coral);
+  color: #162332;
+}
+
+.ct-role-name {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.ct-role-desc {
+  font-size: 0.74rem;
+  color: var(--muted);
+  line-height: 1.3;
+}
+
+/* Action Controls */
+.ct-action-box,
+.ct-draft-box,
+.ct-hand-box,
+.ct-win-card {
+  margin-bottom: 0;
+}
+
+.ct-step-title {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+}
+
+.ct-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.ct-btn-row .btn {
+  flex: 1;
+  min-width: 145px;
+  margin-bottom: 0;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+}
+
+.ct-subpicker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface-input);
+  border: 1px solid var(--line);
+}
+
+.ct-end-btn {
+  margin: 10px 0 0;
+}
+
+/* District Cards */
+.ct-hand-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(134px, 1fr));
+  gap: 8px;
+}
+
+.ct-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  text-align: left;
+  font: inherit;
+  padding: 10px 11px;
+  border-radius: 13px;
+  border: 1.5px solid var(--line-strong);
+  border-top: 5px solid var(--suit-col, var(--navy));
+  background: var(--surface-input);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s;
+}
+
+button.ct-card {
+  cursor: pointer;
+}
+
+button.ct-card:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--suit-col, var(--coral));
+  box-shadow: var(--shadow-md);
+}
+
+.ct-card.on {
+  border-color: var(--coral);
+  box-shadow: 0 0 0 2.5px var(--coral);
+}
+
+.ct-card.disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+
+.ct-card-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.ct-cost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--suit-deep, var(--navy));
+  color: #FFFFFF;
+  font-size: 0.8rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.ct-suit-pill {
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.ct-card-name {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.18;
+}
+
+.ct-card-eff {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--gold);
+  line-height: 1.2;
+}
+
+.ct-card-hint {
+  margin-top: auto;
+  padding-top: 3px;
+  font-size: 0.67rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--good);
+}
+
+.ct-card.disabled .ct-card-hint {
+  color: var(--muted);
+}
+
+/* Final Score List */
+.ct-win-card {
+  text-align: center;
+}
+
+.ct-win-title {
+  margin: 4px 0 12px;
+}
+
+.ct-score-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 14px;
+  text-align: left;
+}
+
+.ct-score-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-input);
+  border: 1px solid var(--line);
+}
+
+.ct-score-row.lead {
+  border-color: var(--gold);
+  background: var(--surface-elev);
+}
+
+.ct-sc-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ct-sc-sub {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.ct-sc-total {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--gold);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 440px) {
+  .ct-players-grid {
+    grid-template-columns: 1fr;
+  }
+  .ct-hand-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .ct-role-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 :focus-visible {
   outline: 3px solid var(--coral);
   outline-offset: 2px;

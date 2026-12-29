@@ -13,6 +13,7 @@ Real-time multiplayer party games hub plus solo office games — built with vani
 - **UNO Flip** (2–10 players) — Full 112-card double-sided deck with **Light Side** (Red, Yellow, Green, Blue) and **Dark Side** (Pink, Teal, Orange, Purple), `FLIP` cards that flip every hand and the deck simultaneously, *Draw 5*, *Skip All*, *Wild Draw Color*, UNO call/catch (+2), and quick or 250/500-point matches.
 - **Bluff** (2–12 players) — Equal cards dealt from **1, 2, or 3 standard decks**, opening mandatory **7 of Spades (7♠)**. Drop face-down cards claiming rank & suit (e.g., *3 × 7 of Hearts*), pass, or challenge **BLUFF!** to flip the cards — liar (or wrong challenger) takes the whole table pile. Includes a final-card challenge check before winning.
 - **Ludo** (2–4 players) — Classic 15×15 board race in soft pastel Daisy Creative Co. colors with safe star squares, captures, triple-6 forfeit, bonus rolls, quick 2-token mode, and animated SVG die.
+- **Citadels Revised** (2–7 players) — Authentic hidden role-drafting & city-building game with **Classic (1–8)** and **Revised** (*Tax Collector, Wizard, Patrician, Navigator*) character sets, 65-card district deck with working Unique powers, 7/8-district city goal, and full end-game scoring breakdown.
 - **Escape the Manager** (Solo · 1 player) — Play infinity wrap-around Snake while the manager is away. Hit **Shift**, **Tab**, **Space**, or tap **Act Working** when footsteps approach to switch to a fake spreadsheet, code editor, or email draft and earn +50 stealth bonuses! High score is saved locally.
 - **Vouching** (Solo · 1 player) — Cross-check paper payment vouchers against the ledger list by **date**, **vendor name**, and **₹ amount**. Link matching ledger rows for a bonus and stamp each voucher as *Match*, *Amount Diff*, *Date Diff*, or *Not in List*.
 
@@ -39,6 +40,7 @@ js/
     unoflip.js
     bluff.js
     ludo.js
+    citadels.js
     manager.js
     vouching.js
 ```

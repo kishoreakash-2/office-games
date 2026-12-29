@@ -5,10 +5,11 @@ import * as charades from "./games/charades.js";
 import * as unoflip from "./games/unoflip.js";
 import * as bluff from "./games/bluff.js";
 import * as ludo from "./games/ludo.js";
+import * as citadels from "./games/citadels.js";
 import * as manager from "./games/manager.js";
 import * as vouching from "./games/vouching.js";
 
-export const GAMES = [mafia, rajarani, npat, charades, unoflip, bluff, ludo, manager, vouching];
+export const GAMES = [mafia, rajarani, npat, charades, unoflip, bluff, ludo, citadels, manager, vouching];
 
 export const MULTIPLAYER_GAMES = GAMES.filter((g) => !g.meta.solo);
 
