@@ -35,6 +35,18 @@ const ICO_CHAT = `<path d="M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.4 0-2.8-.34-4-.95L3 2
 const ICO_ROOM = `<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/>`;
 const ICO_PROFILE = `<circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-4 14.2-4 16 0"/>`;
 const ICO_CHEVRON = `<path d="m9 6 6 6-6 6"/>`;
+const ICO_SUN = `<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2m-2.93 7.07-1.41-1.41M6.34 6.34 4.93 4.93"/>`;
+const ICO_MOON = `<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>`;
+
+let themeMode = storageGet("fgTheme", "light") === "dark" ? "dark" : "light";
+
+function applyTheme(mode) {
+  themeMode = mode === "dark" ? "dark" : "light";
+  document.documentElement.dataset.theme = themeMode;
+  storageSet("fgTheme", themeMode);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", themeMode === "dark" ? "#121E2B" : "#FCF8F3");
+}
 
 const GAME_CATS = {
   mafia: ["multi", "party"],
@@ -947,6 +959,35 @@ function renderProfileView(app) {
   card.append(swLabel, swRow);
   app.append(card);
 
+  // Appearance (Light / Dark Mode Toggle)
+  const themeCard = el("section", null, "surface profile-theme-card");
+  const themeText = el("div", null, "theme-text");
+  themeText.append(
+    el("span", "Appearance", "setup-kicker"),
+    el("strong", themeMode === "dark" ? "Dark Mode" : "Light Mode", "theme-current")
+  );
+  const themeToggle = el("div", null, "theme-toggle");
+  themeToggle.setAttribute("role", "group");
+  themeToggle.setAttribute("aria-label", "Theme mode");
+
+  [
+    { id: "light", label: "Light", icon: ICO_SUN },
+    { id: "dark", label: "Dark", icon: ICO_MOON }
+  ].forEach((opt) => {
+    const btn = el("button", null, "theme-opt" + (themeMode === opt.id ? " on" : ""), () => {
+      if (themeMode === opt.id) return;
+      applyTheme(opt.id);
+      render();
+    });
+    btn.type = "button";
+    btn.setAttribute("aria-pressed", themeMode === opt.id ? "true" : "false");
+    btn.append(svgIcon(opt.icon, "theme-ico"), el("span", opt.label));
+    themeToggle.append(btn);
+  });
+
+  themeCard.append(themeText, themeToggle);
+  app.append(themeCard);
+
   // Active Room shortcut
   if (code && room) {
     const activeCard = el("section", null, "surface profile-quick");
@@ -1260,6 +1301,7 @@ function render() {
   updateBottomNav({ show: true });
 }
 
+applyTheme(themeMode);
 initChat($("chat-root"));
 initBottomNav($("nav-root"));
 setUnreadListener((count) => {

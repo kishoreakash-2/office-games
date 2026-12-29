@@ -4569,6 +4569,574 @@ body.has-pill-nav .app-shell {
   }
 }
 
+/* ===== Profile Appearance Toggle (Light / Dark) ===== */
+.profile-theme-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.theme-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.theme-current {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.theme-toggle {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--surface-elev);
+  border: 1px solid var(--line);
+  flex-shrink: 0;
+}
+
+.theme-opt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 12px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.theme-opt:hover {
+  color: var(--text);
+}
+
+.theme-opt.on {
+  background: var(--surface);
+  color: var(--navy);
+  box-shadow: var(--shadow-sm);
+}
+
+.theme-ico {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2.2;
+}
+
+/* ===== Dark Mode (Deep Coastal Navy Palette) ===== */
+html[data-theme="dark"] {
+  --bg: #121E2B;
+  --bg-glow: #1C3147;
+  --surface: #1B2B3C;
+  --surface-elev: #23374C;
+  --surface-mint: #1D3A34;
+  --surface-peach: #3B2D26;
+  --surface-input: #142231;
+  --line: rgba(252, 248, 243, 0.12);
+  --line-strong: rgba(252, 248, 243, 0.24);
+  --text: #FCF8F3;
+  --muted: #A9BDD2;
+  --gold: #F2BC73;
+  --good: #6ED4AC;
+  --info: #89C0F0;
+  --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.38);
+  --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.5);
+  background: #121E2B;
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] body {
+  background:
+    radial-gradient(ellipse 80% 45% at 88% -8%, rgba(44, 96, 86, 0.32), transparent 65%),
+    radial-gradient(ellipse 75% 40% at 10% -6%, rgba(246, 145, 118, 0.12), transparent 62%),
+    var(--bg);
+}
+
+html[data-theme="dark"] body.day {
+  --bg: #192634;
+  --surface: #213244;
+  --surface-elev: #2A3F54;
+  --surface-input: #15212E;
+  background:
+    radial-gradient(ellipse 90% 50% at 50% -10%, rgba(235, 203, 176, 0.14), transparent 68%),
+    var(--bg);
+}
+
+html[data-theme="dark"] .brand-title,
+html[data-theme="dark"] .gc-title,
+html[data-theme="dark"] .tb-btn,
+html[data-theme="dark"] .code,
+html[data-theme="dark"] .court-name,
+html[data-theme="dark"] .chit-hidden,
+html[data-theme="dark"] .chit-role,
+html[data-theme="dark"] .suspect-pill,
+html[data-theme="dark"] .lb-score,
+html[data-theme="dark"] .score-cat,
+html[data-theme="dark"] .timer-clock,
+html[data-theme="dark"] .movie-title,
+html[data-theme="dark"] .role-title,
+html[data-theme="dark"] .mgr-title,
+html[data-theme="dark"] .mgr-strip-text strong,
+html[data-theme="dark"] .mgr-tab:hover,
+html[data-theme="dark"] .mgr-tab.on,
+html[data-theme="dark"] .vch-hud .vch-clock,
+html[data-theme="dark"] .vch-pill:hover,
+html[data-theme="dark"] .vch-pill.cur,
+html[data-theme="dark"] .bf-claim-big,
+html[data-theme="dark"] .fg-title,
+html[data-theme="dark"] .hero-game-title,
+html[data-theme="dark"] .chat-tab-label,
+html[data-theme="dark"] .profile-name,
+html[data-theme="dark"] .pstat-val,
+html[data-theme="dark"] .rules-details summary,
+html[data-theme="dark"] .ref-details summary,
+html[data-theme="dark"] .mode-tab.on {
+  color: #FCF8F3;
+}
+
+html[data-theme="dark"] .brand-mark {
+  background: linear-gradient(145deg, #27425E, #1B2E42);
+  border: 1px solid rgba(252, 248, 243, 0.14);
+}
+
+html[data-theme="dark"] .input::placeholder {
+  color: rgba(169, 189, 210, 0.62);
+}
+
+html[data-theme="dark"] .btn {
+  background: #24384E;
+  color: #FCF8F3;
+}
+
+html[data-theme="dark"] .btn:hover:not(:disabled) {
+  background: #2D4661;
+}
+
+html[data-theme="dark"] .btn.ghost {
+  background: #1B2B3C;
+  border-color: var(--line-strong);
+  color: #FCF8F3;
+}
+
+html[data-theme="dark"] .btn.ghost:hover:not(:disabled) {
+  background: #23374C;
+}
+
+html[data-theme="dark"] .btn.ghost.on {
+  border-color: var(--coral);
+  background: rgba(246, 145, 118, 0.14);
+  box-shadow: inset 0 0 0 1px var(--coral);
+}
+
+html[data-theme="dark"] .btn.danger-outline {
+  background: rgba(217, 89, 68, 0.2);
+  border-color: rgba(246, 145, 118, 0.65);
+  color: #FFD1C9;
+}
+
+html[data-theme="dark"] .btn.danger-outline:hover:not(:disabled) {
+  background: rgba(217, 89, 68, 0.3);
+}
+
+html[data-theme="dark"] .chip.on,
+html[data-theme="dark"] .filter-chip.on,
+html[data-theme="dark"] .rg-chip.on,
+html[data-theme="dark"] .loc-chip.clickable.on {
+  background: var(--coral);
+  border-color: var(--coral);
+  color: #162332;
+}
+
+html[data-theme="dark"] .theme-opt.on {
+  background: var(--coral);
+  color: #162332;
+}
+
+html[data-theme="dark"] .gc-icon {
+  background: var(--surface-mint);
+  color: var(--good);
+}
+
+html[data-theme="dark"] .game-card.selected .gc-icon {
+  background: var(--coral);
+  color: #162332;
+}
+
+html[data-theme="dark"] .gc-players {
+  background: #24384E;
+  color: #FCF8F3;
+}
+
+html[data-theme="dark"] .gc-tag,
+html[data-theme="dark"] .fg-tag,
+html[data-theme="dark"] .tb-code,
+html[data-theme="dark"] .mgr-boss-btn strong {
+  color: var(--coral);
+}
+
+html[data-theme="dark"] .lobby-code-card {
+  background:
+    radial-gradient(ellipse 90% 70% at 50% 0%, rgba(44, 96, 86, 0.3), transparent 65%),
+    var(--surface);
+}
+
+html[data-theme="dark"] .badge {
+  background: #273D54;
+  color: #FCF8F3;
+}
+
+html[data-theme="dark"] .badge-soft {
+  background: #142231;
+  color: var(--muted);
+}
+
+html[data-theme="dark"] .badge-gold {
+  background: rgba(242, 188, 115, 0.2);
+  color: #F6CF96;
+}
+
+html[data-theme="dark"] .badge-good,
+html[data-theme="dark"] .fg-badge {
+  background: rgba(110, 212, 172, 0.18);
+  color: #8DE5C2;
+}
+
+html[data-theme="dark"] .fg-badge.solo {
+  background: rgba(242, 188, 115, 0.18);
+  color: #F6CF96;
+}
+
+html[data-theme="dark"] .badge-danger {
+  background: rgba(217, 89, 68, 0.26);
+  color: #FFC5BC;
+}
+
+html[data-theme="dark"] .callout-danger,
+html[data-theme="dark"] .msg-banner.err {
+  background: rgba(217, 89, 68, 0.2);
+  border-color: rgba(246, 145, 118, 0.5);
+  color: #FFD1C9;
+}
+
+html[data-theme="dark"] .callout-good,
+html[data-theme="dark"] .mgr-toast {
+  background: rgba(110, 212, 172, 0.16);
+  border-color: rgba(110, 212, 172, 0.4);
+  color: #9EE9CC;
+}
+
+html[data-theme="dark"] .callout-gold,
+html[data-theme="dark"] .court-cell.gold,
+html[data-theme="dark"] .role-gold,
+html[data-theme="dark"] .chit-card.tone-gold,
+html[data-theme="dark"] .lb-row.lead,
+html[data-theme="dark"] .flash-card.role-gold,
+html[data-theme="dark"] .bf-winner-row,
+html[data-theme="dark"] .uf-side-bar.side-light {
+  background: rgba(242, 188, 115, 0.14);
+  border-color: rgba(242, 188, 115, 0.38);
+  color: #FCF8F3;
+}
+
+html[data-theme="dark"] .callout-gold {
+  color: #F8D5A3;
+}
+
+html[data-theme="dark"] .pick-btn.on,
+html[data-theme="dark"] .role-danger,
+html[data-theme="dark"] .chit-card.tone-danger,
+html[data-theme="dark"] .flash-card.role-danger,
+html[data-theme="dark"] .mgr-strip.watching,
+html[data-theme="dark"] .uf-opp.catchable {
+  background: rgba(217, 89, 68, 0.2);
+  border-color: rgba(246, 145, 118, 0.55);
+  color: #FCF8F3;
+}
+
+html[data-theme="dark"] .mgr-strip.away {
+  background: rgba(110, 212, 172, 0.14);
+  border-color: rgba(110, 212, 172, 0.38);
+}
+
+html[data-theme="dark"] .mgr-strip.approaching {
+  background: rgba(242, 188, 115, 0.16);
+  border-color: rgba(242, 188, 115, 0.45);
+}
+
+html[data-theme="dark"] .mgr-tabbar {
+  background: #142231;
+}
+
+html[data-theme="dark"] .mgr-boss-btn {
+  background: linear-gradient(145deg, #1B2B3C, #2A3746);
+  border-color: var(--coral);
+  color: #FCF8F3;
+}
+
+html[data-theme="dark"] .dpad-btn {
+  background: #1B2B3C;
+  color: #FCF8F3;
+}
+
+html[data-theme="dark"] .dpad-btn:active {
+  background: #273D54;
+}
+
+html[data-theme="dark"] .vch-pill.done-good {
+  background: rgba(110, 212, 172, 0.18);
+  border-color: rgba(110, 212, 172, 0.5);
+  color: #9EE9CC;
+}
+
+html[data-theme="dark"] .vch-pill.done-gold {
+  background: rgba(242, 188, 115, 0.18);
+  border-color: rgba(242, 188, 115, 0.5);
+  color: #F8D5A3;
+}
+
+html[data-theme="dark"] .vch-pill.done-info {
+  background: rgba(137, 192, 240, 0.18);
+  border-color: rgba(137, 192, 240, 0.5);
+  color: #C2E1FA;
+}
+
+html[data-theme="dark"] .vch-pill.done-danger {
+  background: rgba(217, 89, 68, 0.24);
+  border-color: rgba(246, 145, 118, 0.6);
+  color: #FFD1C9;
+}
+
+html[data-theme="dark"] .vch-mark-btn.tone-info.on {
+  background: rgba(137, 192, 240, 0.18);
+  border-color: var(--info);
+}
+
+html[data-theme="dark"] .vch-mark-btn.tone-danger.on {
+  background: rgba(217, 89, 68, 0.22);
+  border-color: var(--coral);
+}
+
+html[data-theme="dark"] .vch-row.linked {
+  background: rgba(110, 212, 172, 0.15);
+}
+
+html[data-theme="dark"] .bf-table-box {
+  background:
+    radial-gradient(ellipse 80% 70% at 12% 50%, rgba(44, 96, 86, 0.25), transparent 65%),
+    var(--surface);
+}
+
+html[data-theme="dark"] .uf-side-badge {
+  background: var(--coral);
+  color: #162332;
+}
+
+html[data-theme="dark"] .uf-table {
+  background: rgba(13, 24, 36, 0.55);
+}
+
+html[data-theme="dark"] .uf-card.clickable.playable {
+  box-shadow: 0 0 0 2.5px #FCF8F3, 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+
+/* Search Pill, Hero Card, Feed Cards, Room Strip, Profile in Dark Mode */
+html[data-theme="dark"] .search-bar-wrap {
+  background: linear-gradient(180deg, rgba(18, 30, 43, 0.96) 72%, rgba(18, 30, 43, 0));
+}
+
+html[data-theme="dark"] .search-pill,
+html[data-theme="dark"] .filter-chip,
+html[data-theme="dark"] .hero-game-card,
+html[data-theme="dark"] .hero-game-overlay,
+html[data-theme="dark"] .feed-game-card,
+html[data-theme="dark"] .rg-chip {
+  background: #1B2B3C;
+  color: #FCF8F3;
+  border-color: rgba(252, 248, 243, 0.12);
+}
+
+html[data-theme="dark"] .search-input {
+  color: #FCF8F3;
+}
+
+html[data-theme="dark"] .search-input::placeholder {
+  color: #93A8BF;
+}
+
+html[data-theme="dark"] .search-clear,
+html[data-theme="dark"] .fg-chevron {
+  background: #24384E;
+  color: #FCF8F3;
+}
+
+html[data-theme="dark"] .search-ico-wrap {
+  background: #1D3A34;
+  color: #8DE5C2;
+}
+
+html[data-theme="dark"] .hero-pill {
+  background: rgba(246, 145, 118, 0.22);
+  color: #FFC6B8;
+}
+
+html[data-theme="dark"] .hero-pill.soft {
+  background: rgba(110, 212, 172, 0.18);
+  color: #8DE5C2;
+}
+
+html[data-theme="dark"] .hero-cta-ghost {
+  background: #24384E;
+  color: #FCF8F3;
+  border-color: rgba(252, 248, 243, 0.18);
+}
+
+html[data-theme="dark"] .hero-cta-ghost:hover:not(:disabled) {
+  background: #2F4863;
+}
+
+html[data-theme="dark"] .profile-avatar {
+  border-color: #1B2B3C;
+}
+
+html[data-theme="dark"] .profile-solo-btn {
+  background: #142231;
+  color: #FCF8F3;
+  border-color: rgba(252, 248, 243, 0.12);
+}
+
+html[data-theme="dark"] .profile-solo-btn:hover {
+  background: #23374C;
+}
+
+/* Floating Bottom Pill Nav in Dark Mode */
+html[data-theme="dark"] .bottom-pill-nav {
+  background: rgba(24, 38, 54, 0.94);
+  border-color: rgba(252, 248, 243, 0.14);
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] .pill-nav-btn {
+  color: #9BB0C6;
+}
+
+html[data-theme="dark"] .pill-nav-btn:hover {
+  color: #FCF8F3;
+}
+
+html[data-theme="dark"] .pill-nav-btn.on {
+  background: #2B4561;
+  color: #FCF8F3;
+}
+
+html[data-theme="dark"] .pill-nav-badge {
+  border-color: #182636;
+}
+
+/* Live Chat Drawer & Embedded Tab in Dark Mode */
+html[data-theme="dark"] .chat-fab {
+  background: linear-gradient(145deg, #2B4662, #1E3348);
+  border: 1px solid rgba(252, 248, 243, 0.16);
+}
+
+html[data-theme="dark"] .chat-fab.has-unread {
+  background: linear-gradient(145deg, #D95944, #F69176);
+}
+
+html[data-theme="dark"] .chat-badge {
+  background: #FCF8F3;
+  color: #162332;
+  border-color: #162332;
+}
+
+html[data-theme="dark"] .chat-drawer {
+  background: #182636;
+  color: #FCF8F3;
+  border-color: rgba(252, 248, 243, 0.14);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.5);
+}
+
+html[data-theme="dark"] .chat-header,
+html[data-theme="dark"] .chat-reactions,
+html[data-theme="dark"] .chat-composer {
+  background: #142231;
+  border-color: rgba(252, 248, 243, 0.1);
+}
+
+html[data-theme="dark"] .chat-title,
+html[data-theme="dark"] .chat-empty strong {
+  color: #FCF8F3;
+}
+
+html[data-theme="dark"] .chat-sub {
+  color: #7CE0B9;
+}
+
+html[data-theme="dark"] .chat-close {
+  background: #24384E;
+  color: #FCF8F3;
+}
+
+html[data-theme="dark"] .chat-close:hover {
+  background: #304A66;
+}
+
+html[data-theme="dark"] .chat-note {
+  background: rgba(242, 188, 115, 0.16);
+  color: #F6CF96;
+  border-bottom-color: rgba(252, 248, 243, 0.08);
+}
+
+html[data-theme="dark"] .chat-list {
+  background: #182636;
+}
+
+html[data-theme="dark"] .chat-empty,
+html[data-theme="dark"] .chat-sender {
+  color: #9BB0C6;
+}
+
+html[data-theme="dark"] .chat-msg.other .chat-bubble {
+  background: #21374D;
+  color: #FCF8F3;
+}
+
+html[data-theme="dark"] .chat-msg.me .chat-bubble {
+  background: linear-gradient(135deg, #D95944, #EE7B62);
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .chat-react-chip {
+  background: #1D3044;
+  color: #FCF8F3;
+  border-color: rgba(252, 248, 243, 0.14);
+}
+
+html[data-theme="dark"] .chat-react-chip:hover {
+  background: #2A435E;
+}
+
+html[data-theme="dark"] .chat-input {
+  background: #1D3044;
+  color: #FCF8F3;
+  border-color: rgba(252, 248, 243, 0.16);
+}
+
+html[data-theme="dark"] .chat-input::placeholder {
+  color: #8CA3BA;
+}
+
 :focus-visible {
   outline: 3px solid var(--coral);
   outline-offset: 2px;
