@@ -1,59 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
-  <defs>
-    <radialGradient id="bfglow" cx="50%" cy="48%" r="62%">
-      <stop offset="0%" stop-color="#352024"/>
-      <stop offset="100%" stop-color="#151112"/>
-    </radialGradient>
-    <linearGradient id="bfpaper" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#f7efe0"/>
-      <stop offset="100%" stop-color="#e4d2ae"/>
-    </linearGradient>
-    <linearGradient id="bfback" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#9e1e2e"/>
-      <stop offset="100%" stop-color="#5c111a"/>
-    </linearGradient>
-  </defs>
-  <rect width="640" height="360" fill="url(#bfglow)"/>
-  <!-- Subtle card table ellipse -->
-  <ellipse cx="320" cy="242" rx="250" ry="82" fill="#1d2b24" stroke="#d4a24c" stroke-width="2" opacity="0.55"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <rect width="640" height="360" fill="#EBCBB0" opacity="0.72"/>
+  <rect width="640" height="360" fill="#FCF8F3" opacity="0.32"/>
+  <circle cx="110" cy="76" r="70" fill="#E9F4EE"/>
+  <circle cx="540" cy="292" r="84" fill="#F2E7D3"/>
 
-  <!-- Left face-down mystery cards -->
-  <g transform="translate(212,188) rotate(-22)">
-    <rect x="-54" y="-78" width="108" height="156" rx="12" fill="#f2e6cc" stroke="#151112" stroke-width="2.5"/>
-    <rect x="-44" y="-68" width="88" height="136" rx="7" fill="url(#bfback)" stroke="#d4a24c" stroke-width="1.5"/>
-    <path d="M-30 -52 L30 52 M30 -52 L-30 52" stroke="#d4a24c" stroke-width="1.4" opacity="0.4"/>
-    <circle cx="0" cy="0" r="16" fill="#151112" stroke="#d4a24c" stroke-width="2"/>
-  </g>
-  <g transform="translate(428,188) rotate(22)">
-    <rect x="-54" y="-78" width="108" height="156" rx="12" fill="#f2e6cc" stroke="#151112" stroke-width="2.5"/>
-    <rect x="-44" y="-68" width="88" height="136" rx="7" fill="url(#bfback)" stroke="#d4a24c" stroke-width="1.5"/>
-    <path d="M-30 -52 L30 52 M30 -52 L-30 52" stroke="#d4a24c" stroke-width="1.4" opacity="0.4"/>
-    <circle cx="0" cy="0" r="16" fill="#151112" stroke="#d4a24c" stroke-width="2"/>
+  <!-- Left face-down navy card -->
+  <g transform="translate(226 196) rotate(-17)">
+    <rect x="-64" y="-92" width="128" height="184" rx="22" fill="#223E5B" opacity="0.12" transform="translate(3 10)"/>
+    <rect x="-64" y="-92" width="128" height="184" rx="22" fill="#223E5B" stroke="#223E5B" stroke-width="5.5"/>
+    <rect x="-48" y="-76" width="96" height="152" rx="14" fill="none" stroke="#F2E7D3" stroke-width="4" stroke-dasharray="9 7"/>
+    <circle cx="0" cy="0" r="18" fill="#F69176"/>
   </g>
 
-  <!-- Right slightly tilted Heart card (bluff decoy) -->
-  <g transform="translate(364,180) rotate(9)">
-    <rect x="-56" y="-82" width="112" height="164" rx="12" fill="url(#bfpaper)" stroke="#151112" stroke-width="2.5"/>
-    <text x="-40" y="-54" font-family="Georgia, serif" font-size="24" font-weight="700" fill="#c92a3e">7</text>
-    <text x="-40" y="-34" font-family="Georgia, serif" font-size="20" fill="#c92a3e">♥</text>
-    <text x="0" y="18" text-anchor="middle" font-family="Georgia, serif" font-size="60" fill="#c92a3e">♥</text>
+  <!-- Right cute 7 of Hearts card -->
+  <g transform="translate(414 192) rotate(16)">
+    <rect x="-64" y="-92" width="128" height="184" rx="22" fill="#223E5B" opacity="0.12" transform="translate(3 10)"/>
+    <rect x="-64" y="-92" width="128" height="184" rx="22" fill="#FCF8F3" stroke="#223E5B" stroke-width="5.5"/>
+    <text x="-44" y="-56" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-weight="800" font-size="28" fill="#F69176">7</text>
+    <path d="M0 24 C-28 2 -32 -22 -14 -30 C-4 -34 0 -24 0 -20 C0 -24 4 -34 14 -30 C32 -22 28 2 0 24 Z" fill="#F69176" stroke="#223E5B" stroke-width="4.5" stroke-linejoin="round"/>
   </g>
 
-  <!-- Center Hero Card: 7 of Spades -->
-  <g transform="translate(298,170) rotate(-6)">
-    <rect x="-60" y="-88" width="120" height="176" rx="14" fill="url(#bfpaper)" stroke="#d4a24c" stroke-width="3"/>
-    <text x="-43" y="-58" font-family="Georgia, serif" font-size="26" font-weight="700" fill="#171314">7</text>
-    <text x="-43" y="-37" font-family="Georgia, serif" font-size="22" fill="#171314">♠</text>
-    <text x="0" y="20" text-anchor="middle" font-family="Georgia, serif" font-size="68" fill="#171314">♠</text>
-    <g transform="rotate(180)">
-      <text x="-43" y="-58" font-family="Georgia, serif" font-size="26" font-weight="700" fill="#171314">7</text>
-      <text x="-43" y="-37" font-family="Georgia, serif" font-size="22" fill="#171314">♠</text>
-    </g>
+  <!-- Center hero 7 of Spades card -->
+  <g transform="translate(320 176)">
+    <rect x="-74" y="-104" width="148" height="208" rx="24" fill="#223E5B" opacity="0.14" transform="translate(0 12)"/>
+    <rect x="-74" y="-104" width="148" height="208" rx="24" fill="#FCF8F3" stroke="#223E5B" stroke-width="6"/>
+    <text x="-52" y="-64" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-weight="800" font-size="32" fill="#223E5B">7</text>
+    <text x="52" y="84" text-anchor="end" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-weight="800" font-size="32" fill="#223E5B">7</text>
+    <!-- Cute rounded spade -->
+    <path d="M0 -34 C-24 -6 -40 12 -24 28 C-14 38 -2 32 0 20 C2 32 14 38 24 28 C40 12 24 -6 0 -34 Z" fill="#223E5B"/>
+    <path d="M-8 36 L0 16 L8 36 Z" fill="#223E5B"/>
   </g>
 
-  <!-- Crimson Stamp Accent -->
-  <g transform="translate(442,96) rotate(14)">
-    <rect x="-56" y="-22" width="112" height="44" rx="7" fill="#151112" fill-opacity="0.88" stroke="#c92a3e" stroke-width="3"/>
-    <text x="0" y="8" text-anchor="middle" font-family="Georgia, serif" font-size="22" font-weight="700" letter-spacing="2" fill="#ff7e8f">BLUFF!</text>
+  <!-- Cute peeking eyes/speech bubble charm -->
+  <g transform="translate(494 96) rotate(8)">
+    <rect x="-34" y="-24" width="68" height="44" rx="22" fill="#E9F4EE" stroke="#223E5B" stroke-width="5"/>
+    <circle cx="-11" cy="-2" r="6" fill="#223E5B"/>
+    <circle cx="11" cy="-2" r="6" fill="#223E5B"/>
+    <circle cx="-9" cy="-4" r="2" fill="#FCF8F3"/>
+    <circle cx="13" cy="-4" r="2" fill="#FCF8F3"/>
   </g>
+
+  <path d="M138 246 l5 -13 5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 z" fill="#223E5B"/>
+  <circle cx="164" cy="112" r="9" fill="#F69176"/>
 </svg>
