@@ -55,6 +55,7 @@ const GAME_CATS = {
   charades: ["multi", "party"],
   unoflip: ["multi", "cards"],
   bluff: ["multi", "cards"],
+  ludo: ["multi", "party"],
   manager: ["solo"],
   vouching: ["solo"]
 };

@@ -4715,12 +4715,12 @@ html[data-theme="dark"] .input::placeholder {
   color: rgba(169, 189, 210, 0.62);
 }
 
-html[data-theme="dark"] .btn {
+html[data-theme="dark"] .btn:not(.go):not(.danger-outline) {
   background: #24384E;
   color: #FCF8F3;
 }
 
-html[data-theme="dark"] .btn:hover:not(:disabled) {
+html[data-theme="dark"] .btn:not(.go):not(.danger-outline):hover:not(:disabled) {
   background: #2D4661;
 }
 
@@ -5135,6 +5135,343 @@ html[data-theme="dark"] .chat-input {
 
 html[data-theme="dark"] .chat-input::placeholder {
   color: #8CA3BA;
+}
+
+/* ===== Ludo (Classic 15×15 Board Race) ===== */
+:root {
+  --ludo-r-soft: #FDE5DE;
+  --ludo-g-soft: #DFF2E9;
+  --ludo-y-soft: #FDF0D5;
+  --ludo-b-soft: #E0ECF6;
+}
+
+html[data-theme="dark"] {
+  --ludo-r-soft: #4F302D;
+  --ludo-g-soft: #21443A;
+  --ludo-y-soft: #4B3D24;
+  --ludo-b-soft: #243C54;
+}
+
+.app-shell:has(.ludo-game) {
+  max-width: 720px;
+}
+
+.ludo-game {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.ludo-players-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  justify-content: center;
+}
+
+.ludo-player-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+}
+
+.ludo-player-pill.active {
+  border-color: var(--coral);
+  box-shadow: 0 0 0 3px rgba(246, 145, 118, 0.26), var(--shadow-sm);
+  transform: translateY(-1px);
+}
+
+.ludo-color-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  flex-shrink: 0;
+}
+
+.ludo-p-score {
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ludo-log {
+  margin: 0;
+  padding: 9px 13px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.ludo-win-card {
+  text-align: center;
+  background:
+    radial-gradient(ellipse 90% 70% at 50% 0%, rgba(246, 145, 118, 0.16), transparent 65%),
+    var(--surface);
+}
+
+.ludo-win-title {
+  margin: 4px 0 12px;
+}
+
+.ludo-board-card {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 22px;
+  padding: 10px;
+  box-shadow: var(--shadow-md);
+}
+
+.ludo-board-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 560px;
+  margin: 0 auto;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ludo-bg {
+  fill: #F2E7D3;
+  stroke: rgba(34, 62, 91, 0.14);
+  stroke-width: 2;
+}
+
+html[data-theme="dark"] .ludo-bg {
+  fill: #152332;
+  stroke: rgba(252, 248, 243, 0.14);
+}
+
+.ludo-cell {
+  fill: #FCF8F3;
+  stroke: rgba(34, 62, 91, 0.16);
+  stroke-width: 1.6;
+}
+
+html[data-theme="dark"] .ludo-cell {
+  fill: #1F3246;
+  stroke: rgba(252, 248, 243, 0.14);
+}
+
+.ludo-home-cell {
+  stroke: #FCF8F3;
+  stroke-width: 2.2;
+}
+
+html[data-theme="dark"] .ludo-home-cell {
+  stroke: #152332;
+}
+
+.ludo-center-tri {
+  stroke: #FCF8F3;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+html[data-theme="dark"] .ludo-center-tri {
+  stroke: #152332;
+}
+
+.ludo-center-dot {
+  fill: #FCF8F3;
+  stroke: #223E5B;
+  stroke-width: 3;
+}
+
+.ludo-star {
+  fill: rgba(34, 62, 91, 0.28);
+}
+
+html[data-theme="dark"] .ludo-star {
+  fill: rgba(252, 248, 243, 0.45);
+}
+
+.ludo-yard {
+  stroke: #FCF8F3;
+  stroke-width: 3;
+}
+
+html[data-theme="dark"] .ludo-yard {
+  stroke: #152332;
+}
+
+.ludo-yard-inner {
+  fill: #FCF8F3;
+  stroke: rgba(34, 62, 91, 0.1);
+  stroke-width: 2;
+}
+
+html[data-theme="dark"] .ludo-yard-inner {
+  fill: #1B2B3C;
+  stroke: rgba(252, 248, 243, 0.12);
+}
+
+.ludo-yard-slot {
+  fill: #FFFFFF;
+  stroke-width: 3;
+}
+
+html[data-theme="dark"] .ludo-yard-slot {
+  fill: #13202E;
+}
+
+.ludo-yard-label {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+/* Tokens */
+.ludo-token-shadow {
+  fill: rgba(18, 30, 43, 0.28);
+}
+
+.ludo-token-base {
+  stroke: #FFFFFF;
+  stroke-width: 2.5;
+}
+
+.ludo-token-num {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  fill: #FFFFFF;
+  pointer-events: none;
+}
+
+.ludo-token.movable {
+  cursor: pointer;
+}
+
+.ludo-pulse-ring {
+  fill: rgba(252, 248, 243, 0.35);
+  stroke: #223E5B;
+  stroke-width: 3;
+  animation: ludo-pulse 0.85s ease-in-out infinite alternate;
+}
+
+html[data-theme="dark"] .ludo-pulse-ring {
+  stroke: #FCF8F3;
+  fill: rgba(252, 248, 243, 0.2);
+}
+
+@keyframes ludo-pulse {
+  from { transform: scale(0.92); opacity: 0.65; }
+  to { transform: scale(1.18); opacity: 1; }
+}
+
+/* Controls bar */
+.ludo-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 16px;
+  margin-bottom: 0;
+}
+
+.ludo-die-wrap {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+}
+
+.ludo-die-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 6px 12px rgba(34, 62, 91, 0.16));
+}
+
+.ludo-die-svg.rolling {
+  animation: ludo-roll 0.34s ease-out;
+}
+
+@keyframes ludo-roll {
+  0% { transform: rotate(0deg) scale(0.85); }
+  35% { transform: rotate(-18deg) scale(1.08); }
+  70% { transform: rotate(14deg) scale(1.02); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+.ludo-die-face {
+  fill: #FCF8F3;
+  stroke: #223E5B;
+  stroke-width: 5.5;
+}
+
+.ludo-die-pip {
+  fill: #223E5B;
+}
+
+.ludo-die-pip.lucky {
+  fill: #D95944;
+}
+
+.ludo-die-q {
+  font-family: var(--font-display);
+  font-size: 46px;
+  font-weight: 800;
+  fill: #58708A;
+}
+
+.ludo-ctrl-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ludo-ctrl-label {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.ludo-roll-btn {
+  margin-bottom: 0;
+  padding: 11px 16px;
+}
+
+.ludo-quick-moves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ludo-move-chip {
+  padding: 7px 12px;
+  font-size: 0.82rem;
+}
+
+@media (max-width: 440px) {
+  .ludo-board-card {
+    padding: 6px;
+    border-radius: 18px;
+  }
+  .ludo-die-wrap {
+    width: 54px;
+    height: 54px;
+  }
+  .ludo-yard-label {
+    font-size: 13px;
+  }
 }
 
 :focus-visible {
