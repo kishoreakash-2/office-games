@@ -1,5 +1,6 @@
 import { db, isConfigured, initError, roomRef, set, get, update, onValue, remove } from "./firebase.js";
 import { GAMES, MULTIPLAYER_GAMES, getGame, getDefaultOptions, DEFAULT_GAME_ID } from "./registry.js";
+import { initChat, attachRoomChat, syncChatMeta, detachRoomChat } from "./chat.js";
 import {
   $,
   el,
@@ -77,6 +78,7 @@ async function leaveRoom() {
     unsub = null;
   }
   cleanupActiveGame();
+  detachRoomChat();
   code = null;
   room = null;
   msg = "";
@@ -118,12 +120,20 @@ function enterRoom(c) {
   } catch {
     location.hash = code;
   }
+  attachRoomChat({
+    code,
+    my,
+    getName: () => room?.players?.[my]?.name || draftName || "Player",
+    count: Object.keys(room?.players || {}).length,
+    note: ""
+  });
   unsub = onValue(
     roomRef(code),
     (snap) => {
       room = snap.val();
       if (!room) {
         cleanupActiveGame();
+        detachRoomChat();
         msg = "This room no longer exists.";
         msgType = "err";
         code = null;
@@ -276,13 +286,17 @@ function makeCtx() {
 
 function renderBrand(showCompact) {
   const header = el("header", null, "site-head" + (showCompact ? " compact" : ""));
+  const brandRow = el("div", null, "brand-row");
+  const mark = el("span", null, "brand-mark");
+  mark.append(svgIcon(`<path d="M4 17L2 8l5 3.5L12 5l5 6.5L22 8l-2 9H4Z"/><path d="M5 20h14"/>`, "brand-mark-ico"));
   const titleWrap = el("div", null, "brand-wrap");
   const h1 = el("h1", "Friends Games", "brand-title");
   titleWrap.append(h1);
   if (!showCompact) {
-    titleWrap.append(el("p", "Classic party games & Tamil crowd favorites for your group.", "brand-sub"));
+    titleWrap.append(el("p", "Office breaks, card nights & party rooms.", "brand-sub"));
   }
-  header.append(titleWrap);
+  brandRow.append(mark, titleWrap);
+  header.append(brandRow);
   return header;
 }
 
@@ -645,6 +659,12 @@ function renderRoom(app) {
   document.body.className = bodyClass;
   document.documentElement.style.setProperty("--active-accent", game.meta.accent);
 
+  const chatNote =
+    game.meta.id === "mafia" && room.phase === "night"
+      ? "Night phase — keep your secret role quiet!"
+      : "";
+  syncChatMeta({ count: ctx.playerIds.length, note: chatNote });
+
   // Room top bar
   const topBar = el("header", null, "room-topbar");
   const info = el("div", null, "room-info");
@@ -708,6 +728,7 @@ function render() {
   app.textContent = "";
 
   if (soloGameId) {
+    detachRoomChat();
     const game = getGame(soloGameId);
     if (activeGameModule && activeGameModule !== game) cleanupActiveGame();
     activeGameModule = game;
@@ -741,12 +762,14 @@ function render() {
 
   if (!code) {
     cleanupActiveGame();
+    detachRoomChat();
     renderHome(app);
   } else {
     renderRoom(app);
   }
 }
 
+initChat($("chat-root"));
 checkHashInvite();
 window.addEventListener("hashchange", () => {
   if (!code) {

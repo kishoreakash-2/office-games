@@ -1,6 +1,6 @@
 # Friends Games
 
-Real-time multiplayer party games hub plus a solo stealth office arcade game — built with vanilla HTML, CSS, ES modules, and Firebase Realtime Database (no build step required).
+Real-time multiplayer party games hub plus solo office games — built with vanilla HTML, CSS, ES modules, Firebase Realtime Database, and a **live room chat drawer** (no build step required).
 
 **Play live:** https://kishoreakash-2.github.io/office-games/
 
@@ -15,13 +15,18 @@ Real-time multiplayer party games hub plus a solo stealth office arcade game —
 - **Escape the Manager** (Solo · 1 player) — Play infinity wrap-around Snake while the manager is away. Hit **Shift**, **Tab**, **Space**, or tap **Act Working** when footsteps approach to switch to a fake spreadsheet, code editor, or email draft and earn +50 stealth bonuses! High score is saved locally.
 - **Vouching** (Solo · 1 player) — Cross-check paper payment vouchers against the ledger list by **date**, **vendor name**, and **₹ amount**. Link matching ledger rows for a bonus and stamp each voucher as *Match*, *Amount Diff*, *Date Diff*, or *Not in List*.
 
+## Live Room Chat
+
+Every multiplayer room includes a floating **DM-style live chat drawer** with real-time Firebase sync, unread badge counter, palette-matched avatars, quick reaction chips (`😂`, `🔥`, `👀`, `🤫`, `👏`, `😱`, `GG!`, `BLUFF!`), and a Mafia night-phase quiet reminder.
+
 ## Project Structure
 
 ```text
 index.html          # Semantic shell, metadata, Open Graph tags, inline SVG favicon
-styles.css          # Responsive warm dark theme + game UIs
+styles.css          # Responsive clean light theme, game UIs, and live chat drawer
 js/
   app.js            # Hub UI, Create/Join flow, solo launcher, invite hash (#CODE), lobby
+  chat.js           # Real-time room chat drawer, unread badge, quick reactions
   firebase.js       # Firebase Realtime Database setup
   registry.js       # Game catalog and default options
   utils.js          # Shared DOM, timer, storage, clipboard, and Firebase helpers
