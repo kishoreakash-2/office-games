@@ -1,4 +1,5 @@
 import { el, optionChips } from "../utils.js";
+import { playSfx } from "../sound.js";
 
 const LUDO_ART = "./assets/ludo_card.svg";
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -11,6 +12,7 @@ export const meta = {
   cover: LUDO_ART,
   minPlayers: 2,
   maxPlayers: 4,
+  supportsBots: true,
   accent: "#2D9E72",
   icon: `<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/>`,
   rules: [
@@ -635,6 +637,7 @@ export function render(container, ctx) {
 
   const doRoll = async () => {
     if (!isMyTurn || ludo.rolled || ludo.winner) return;
+    playSfx("dice");
     const die = Math.floor(Math.random() * 6) + 1;
     const nextState = applyRollState(ludo, ctx.my, die, ctx.nameOf);
     await ctx.setPath("ludo", nextState);
@@ -642,8 +645,14 @@ export function render(container, ctx) {
 
   const doMove = async (tokenIdx) => {
     if (!isMyTurn || !ludo.rolled || !legalMoves.includes(tokenIdx) || ludo.winner) return;
+    playSfx("click");
     const { state } = applyMoveState(ludo, ctx.my, tokenIdx, ctx.nameOf);
     await ctx.setPath("ludo", state);
+    if (state.winner) {
+      playSfx("win");
+      if (ctx.postEvent) ctx.postEvent(`${ctx.nameOf(state.winner)} won Ludo! 🎉`);
+      if (ctx.recordWin) ctx.recordWin([state.winner], { [state.winner]: 25 });
+    }
   };
 
   // Board container
@@ -686,4 +695,54 @@ export function render(container, ctx) {
   }
 
   container.append(wrap);
+}
+
+export function getTurnInfo(room) {
+  const ludo = room?.ludo;
+  if (!ludo || ludo.winner || !ludo.turn) return null;
+  return {
+    playerId: ludo.turn,
+    key: `ludo:${ludo.turn}:${ludo.rolled ? "m" : "r"}:${ludo.die || 0}:${ludo.sixStreak || 0}:${JSON.stringify(ludo.tokens || {})}`,
+    label: "Your Ludo turn!"
+  };
+}
+
+export async function runBotTurn(ctx, botId) {
+  const ludo = ctx.room?.ludo;
+  if (!ludo || ludo.winner || ludo.turn !== botId) return;
+  if (!ludo.rolled) {
+    const die = Math.floor(Math.random() * 6) + 1;
+    const nextState = applyRollState(ludo, botId, die, ctx.nameOf);
+    await ctx.setPath("ludo", nextState);
+    return;
+  }
+  const legal = getLegalMoves(ludo, botId, ludo.die);
+  if (!legal.length) {
+    const nxtIdx = (ludo.order.indexOf(botId) + 1) % ludo.order.length;
+    await ctx.setPath("ludo", { ...ludo, turn: ludo.order[nxtIdx], rolled: false, sixStreak: 0 });
+    return;
+  }
+  // Prefer exiting yard or furthest-along token
+  const tokens = ludo.tokens[botId] || [];
+  let pick = legal[0];
+  let bestScore = -999;
+  for (const idx of legal) {
+    const pos = tokens[idx];
+    const s = pos === -1 ? 50 : pos + (pos + ludo.die === 56 ? 80 : 0);
+    if (s > bestScore) { bestScore = s; pick = idx; }
+  }
+  const { state } = applyMoveState(ludo, botId, pick, ctx.nameOf);
+  await ctx.setPath("ludo", state);
+  if (state.winner && ctx.postEvent) {
+    ctx.postEvent(`${ctx.nameOf(state.winner)} won Ludo! 🎉`);
+    if (ctx.recordWin) ctx.recordWin([state.winner], { [state.winner]: 25 });
+  }
+}
+
+export async function skipTurn(ctx) {
+  const ludo = ctx.room?.ludo;
+  if (!ludo || ludo.winner || !ludo.order?.length) return;
+  const idx = ludo.order.indexOf(ludo.turn);
+  const nxt = ludo.order[(idx + 1) % ludo.order.length];
+  await ctx.setPath("ludo", { ...ludo, turn: nxt, rolled: false, sixStreak: 0, log: `${ctx.nameOf(ludo.turn)}'s turn was skipped.` });
 }

@@ -1,4 +1,5 @@
 import { el, shuffle, optionChips, leaderboard } from "../utils.js";
+import { playSfx } from "../sound.js";
 
 const UNO_ART = "./assets/unoflip_card.svg";
 
@@ -10,6 +11,7 @@ export const meta = {
   cover: UNO_ART,
   minPlayers: 2,
   maxPlayers: 10,
+  supportsBots: true,
   accent: "#d96b27",
   icon: `<rect x="4" y="4" width="11" height="16" rx="2"/><rect x="9" y="4" width="11" height="16" rx="2" fill="none"/><path d="M12.5 10h4M14.5 8l2 2-2 2M16.5 14h-4M14.5 16l-2-2 2-2"/>`,
   rules: [
@@ -709,8 +711,16 @@ export function render(container, ctx) {
           ctx.rerender();
         } else {
           pendingWildCardId = null;
+          playSfx("card");
           const res = applyPlay(room.uf, my, card.i, null, nameOf, goal, room.scores || {});
-          if (res) ctx.updateRoom(res);
+          if (res) {
+            ctx.updateRoom(res);
+            if (res.phase === "round_over" || res.phase === "over") {
+              playSfx("win");
+              if (res.uf?.roundWinner && ctx.postEvent) ctx.postEvent(`${nameOf(res.uf.roundWinner)} won the UNO Flip round!`);
+              if (res.uf?.roundWinner && ctx.recordWin) ctx.recordWin([res.uf.roundWinner], { [res.uf.roundWinner]: 20 });
+            }
+          }
         }
       },
       st.drawnCardId === card.i
@@ -720,4 +730,69 @@ export function render(container, ctx) {
   root.append(handGrid);
 
   container.append(root);
+}
+
+export function getTurnInfo(room) {
+  const uf = room?.uf;
+  if (!uf || room.phase !== "play" || !Array.isArray(uf.order)) return null;
+  const uid = uf.order[uf.turn || 0];
+  if (!uid) return null;
+  return {
+    playerId: uid,
+    key: `uf:${uf.turn}:${uf.discard?.length || 0}:${uf.drawnCardId ?? "n"}:${uf.side}`,
+    label: "Your UNO Flip turn!"
+  };
+}
+
+export async function runBotTurn(ctx, botId) {
+  const { room, nameOf } = ctx;
+  if (room?.phase !== "play" || !room.uf) return;
+  const st = getUnoState(room.uf);
+  if (st.order[st.turn] !== botId) return;
+  const goal = room.options?.goal || "round1";
+  const topFace = faceOf(st.discard[st.discard.length - 1], st.side);
+  const hand = st.hands[botId] || [];
+  const playable = hand.filter((c) => {
+    if (st.drawnCardId !== null && c.i !== st.drawnCardId) return false;
+    return canPlayCard(c, st.side, st.color, topFace.v);
+  });
+
+  if (playable.length) {
+    const pick = playable[0];
+    const pf = faceOf(pick, st.side);
+    const chosenColor = pf.c === "w" ? getColorsForSide(st.side)[0] : null;
+    if (hand.length === 2) st.unoCalled[botId] = true;
+    const res = applyPlay(st, botId, pick.i, chosenColor, nameOf, goal, room.scores || {});
+    if (res) {
+      await ctx.updateRoom(res);
+      if (res.phase === "round_over" || res.phase === "over") {
+        if (res.uf?.roundWinner && ctx.postEvent) ctx.postEvent(`${nameOf(res.uf.roundWinner)} won the UNO Flip round!`);
+        if (res.uf?.roundWinner && ctx.recordWin) ctx.recordWin([res.uf.roundWinner], { [res.uf.roundWinner]: 20 });
+      }
+      return;
+    }
+  }
+  if (st.drawnCardId !== null) {
+    st.drawnCardId = null;
+    st.turn = nextIndex(st.order, st.turn, st.dir, 1);
+    await ctx.updateRoom({ uf: st, log: `${nameOf(botId)} kept the card and passed.` });
+    return;
+  }
+  const pulled = drawFromDeck(st, 1);
+  if (pulled.length) {
+    st.hands[botId].push(pulled[0]);
+    delete st.unoCalled[botId];
+  }
+  st.turn = nextIndex(st.order, st.turn, st.dir, 1);
+  await ctx.updateRoom({ uf: st, log: `${nameOf(botId)} drew a card.` });
+}
+
+export async function skipTurn(ctx) {
+  const { room, nameOf } = ctx;
+  if (room?.phase !== "play" || !room.uf) return;
+  const st = getUnoState(room.uf);
+  const skipped = st.order[st.turn];
+  st.drawnCardId = null;
+  st.turn = nextIndex(st.order, st.turn, st.dir, 1);
+  await ctx.updateRoom({ uf: st, log: `${nameOf(skipped)}'s turn was skipped.` });
 }

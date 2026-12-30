@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260">
+  <rect width="400" height="260" fill="#F2E7D3"/>
+  <circle cx="344" cy="48" r="34" fill="#E9F4EE"/>
+  <circle cx="52" cy="212" r="38" fill="#EBCBB0" opacity="0.7"/>
+  <!-- 3x2 Spy Word Cards -->
+  <g stroke="#223E5B" stroke-width="4">
+    <rect x="66" y="48" width="84" height="58" rx="12" fill="#F69176"/>
+    <rect x="160" y="48" width="84" height="58" rx="12" fill="#FCF8F3"/>
+    <rect x="254" y="48" width="84" height="58" rx="12" fill="#223E5B"/>
+    <rect x="66" y="120" width="84" height="58" rx="12" fill="#FCF8F3"/>
+    <rect x="160" y="120" width="84" height="58" rx="12" fill="#223E5B"/>
+    <rect x="254" y="120" width="84" height="58" rx="12" fill="#F69176"/>
+  </g>
+  <rect x="82" y="72" width="52" height="10" rx="5" fill="#FCF8F3"/>
+  <rect x="176" y="72" width="52" height="10" rx="5" fill="#223E5B" opacity="0.25"/>
+  <rect x="270" y="72" width="52" height="10" rx="5" fill="#FCF8F3" opacity="0.8"/>
+  <rect x="82" y="144" width="52" height="10" rx="5" fill="#223E5B" opacity="0.25"/>
+  <rect x="176" y="144" width="52" height="10" rx="5" fill="#E9F4EE" opacity="0.85"/>
+  <rect x="270" y="144" width="52" height="10" rx="5" fill="#FCF8F3"/>
+  <!-- Magnifier badge -->
+  <circle cx="202" cy="196" r="24" fill="#E9F4EE" stroke="#223E5B" stroke-width="5"/>
+  <circle cx="199" cy="193" r="9" fill="none" stroke="#223E5B" stroke-width="4"/>
+  <path d="M206 200l9 9" stroke="#223E5B" stroke-width="4.5" stroke-linecap="round"/>
+</svg>

@@ -1,4 +1,6 @@
 import { el, imgEl, optionChips, storageGet, storageSet, pickRandom } from "../utils.js";
+import { playSfx } from "../sound.js";
+import { getDailySeed, seededRandom, todayKey, recordGamePlay, recordGameResult, recordDailyComplete } from "../stats.js";
 
 const MGR_ART = {
   away: "./assets/manager_away.jpg",
@@ -12,10 +14,17 @@ const MGR_ART_FEMALE = {
   watching: "./assets/manager_f_watching.jpg"
 };
 
+const SNAKE_SKINS = {
+  mint: { label: "Mint", head: "#69D8A8", body: "61, 155, 118", eye: "#121011" },
+  coral: { label: "Coral", head: "#FFA891", body: "246, 145, 118", eye: "#223E5B" },
+  sky: { label: "Sky", head: "#8ED1FC", body: "58, 134, 196", eye: "#121011" },
+  gold: { label: "Honey", head: "#F7DC8C", body: "212, 162, 76", eye: "#223E5B" }
+};
+
 export const meta = {
   id: "manager",
   name: "Escape the Manager",
-  tag: "Solo Stealth Arcade",
+  tag: "Solo Stealth · Daily",
   shortDesc: "Play infinity Snake while the manager is away. Hit Shift or Tab when footsteps approach and pretend to work!",
   cover: MGR_ART.away,
   minPlayers: 1,
@@ -26,13 +35,16 @@ export const meta = {
   rules: [
     "Steer the infinity Snake with Arrow Keys / WASD (or swipe / D-pad on mobile). Walls wrap around endlessly!",
     "Watch the Manager strip at the top: Away (safe), Approaching (footsteps warning), Watching (danger!).",
+    "Grab rare ☕ Coffee Cups for a brief slow-mo shield and +30 bonus points!",
     "Press Shift, Tab, or Space (or tap Switch Tab) to hide Snake behind your fake work screen before you get caught.",
     "Click cells or press keys on the work tab to look extra busy until the manager walks away for a +50 stealth bonus."
   ],
   defaultOptions: {
     boss: "normal",
     speed: "steady",
-    disguise: "sheet"
+    disguise: "sheet",
+    skin: "mint",
+    shift: "free"
   }
 };
 
@@ -154,9 +166,9 @@ export function renderOptions(opts, onChange) {
     optionChips(
       "Boss difficulty",
       [
-        { value: "chill", label: "Chill" },
-        { value: "normal", label: "Normal" },
-        { value: "micro", label: "Micromanager" }
+        { value: "chill", label: `Chill (${loadBest("chill")})` },
+        { value: "normal", label: `Normal (${loadBest("normal")})` },
+        { value: "micro", label: `Micromanager (${loadBest("micro")})` }
       ],
       opts.boss || "normal",
       (v) => onChange({ boss: v })
@@ -179,34 +191,58 @@ export function renderOptions(opts, onChange) {
       ],
       opts.disguise || "sheet",
       (v) => onChange({ disguise: v })
+    ),
+    optionChips(
+      "Snake skin",
+      Object.entries(SNAKE_SKINS).map(([k, v]) => ({ value: k, label: v.label })),
+      opts.skin || "mint",
+      (v) => onChange({ skin: v })
+    ),
+    optionChips(
+      "Shift mode",
+      [
+        { value: "free", label: "Standard" },
+        { value: "daily", label: "Daily Shift 🔥" }
+      ],
+      opts.shift || "free",
+      (v) => onChange({ shift: v })
     )
   );
   return wrap;
 }
 
-function randRange(min, max) {
-  return min + Math.random() * (max - min);
-}
-
-function loadBest() {
-  const n = Number(storageGet(BEST_KEY, "0"));
+function loadBest(boss = null) {
+  const key = boss ? `${BEST_KEY}_${boss}` : BEST_KEY;
+  const n = Number(storageGet(key, "0"));
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
 }
 
-function saveBest(val) {
-  storageSet(BEST_KEY, String(Math.floor(val)));
+function saveBest(val, boss = "normal") {
+  const v = Math.floor(val);
+  if (v > loadBest(boss)) storageSet(`${BEST_KEY}_${boss}`, String(v));
+  if (v > loadBest(null)) storageSet(BEST_KEY, String(v));
 }
 
 export function renderSolo(container, rawOpts, onExit) {
   cleanup();
 
   const opts = { ...meta.defaultOptions, ...(rawOpts || {}) };
-  const bossCfg = BOSS_MODES[opts.boss] || BOSS_MODES.normal;
-  const activeArt = opts.boss === "micro" ? MGR_ART_FEMALE : MGR_ART;
+  const bossKey = opts.boss || "normal";
+  const bossCfg = BOSS_MODES[bossKey] || BOSS_MODES.normal;
+  const activeArt = bossKey === "micro" ? MGR_ART_FEMALE : MGR_ART;
+  const skinCfg = SNAKE_SKINS[opts.skin] || SNAKE_SKINS.mint;
+  const isDaily = opts.shift === "daily";
+  let rng = isDaily ? seededRandom(getDailySeed(`manager:${bossKey}`, todayKey())) : Math.random;
+  const randRange = (min, max) => min + rng() * (max - min);
+
   const disguise = DISGUISES[opts.disguise] || DISGUISES.sheet;
   const baseStepMs = opts.speed === "fast" ? 155 : 210;
   const minStepMs = opts.speed === "fast" ? 68 : 82;
-  const currentStepMs = () => Math.max(minStepMs, baseStepMs - score * 0.22);
+  let slowUntil = 0;
+  const currentStepMs = () => {
+    const base = Math.max(minStepMs, baseStepMs - score * 0.22);
+    return performance.now() < slowUntil ? base * 1.4 : base;
+  };
 
   // Preload active patrol portraits so state transitions swap instantaneously
   Object.values(activeArt).forEach((src) => {
@@ -227,7 +263,7 @@ export function renderSolo(container, rawOpts, onExit) {
   let newBest = false;
 
   let score = 0;
-  let best = loadBest();
+  let best = loadBest(bossKey);
   let escapes = 0;
   let foodCount = 0;
   let busyTicks = 0;
@@ -237,7 +273,7 @@ export function renderSolo(container, rawOpts, onExit) {
   let snake = [];
   let dir = { x: 1, y: 0 };
   let dirQueue = [];
-  let food = { x: 14, y: 7, bonus: false };
+  let food = { x: 14, y: 7, bonus: false, coffee: false };
 
   // Manager patrol state
   let mgrState = "away"; // "away" | "approaching" | "watching"
@@ -262,6 +298,8 @@ export function renderSolo(container, rawOpts, onExit) {
     toastText = "";
     toastUntil = 0;
 
+    if (isDaily) rng = seededRandom(getDailySeed(`manager:${bossKey}`, todayKey()));
+    slowUntil = 0;
     snake = [
       { x: 6, y: 7 },
       { x: 5, y: 7 },
@@ -295,11 +333,12 @@ export function renderSolo(container, rawOpts, onExit) {
       }
     }
     if (!free.length) {
-      food = { x: 0, y: 0, bonus: false };
+      food = { x: 0, y: 0, bonus: false, coffee: false };
       return;
     }
-    const spot = pickRandom(free);
-    food = { x: spot.x, y: spot.y, bonus: (foodCount + 1) % 5 === 0 };
+    const spot = free[Math.floor(rng() * free.length)];
+    const isCoffee = foodCount > 0 && (foodCount + 1) % 7 === 0;
+    food = { x: spot.x, y: spot.y, bonus: !isCoffee && (foodCount + 1) % 5 === 0, coffee: isCoffee };
   }
 
   function queueDir(nx, ny) {
@@ -317,6 +356,7 @@ export function renderSolo(container, rawOpts, onExit) {
     lastSwitchAt = performance.now();
     tab = nextTab || (tab === "snake" ? "work" : "snake");
     if (tab === "work") watchExposedMs = 0;
+    playSfx("click");
     applyTabUI();
     drawSnake();
   }
@@ -343,11 +383,15 @@ export function renderSolo(container, rawOpts, onExit) {
     mode = "gameover";
     failReason = reason;
     failQuote = reason === "caught" ? pickRandom(CAUGHT_QUOTES) : pickRandom(SELF_QUOTES);
+    playSfx(reason === "caught" ? "buzz" : "lose");
     if (score > best) {
       best = score;
       newBest = true;
-      saveBest(best);
+      saveBest(best, bossKey);
     }
+    recordGamePlay("manager");
+    recordGameResult("manager", { score });
+    if (isDaily && score >= 50) recordDailyComplete("manager");
     tab = "snake";
     applyTabUI();
     drawSnake();
@@ -357,11 +401,9 @@ export function renderSolo(container, rawOpts, onExit) {
   function stepSnake() {
     if (dirQueue.length) dir = dirQueue.shift();
     const head = snake[0];
-    // Infinity wrap-around on all 4 edges
     const nx = (head.x + dir.x + COLS) % COLS;
     const ny = (head.y + dir.y + ROWS) % ROWS;
 
-    // Self-collision check (skip last tail segment if we're not growing this tick)
     const willEat = nx === food.x && ny === food.y;
     const checkLen = willEat ? snake.length : snake.length - 1;
     for (let i = 0; i < checkLen; i++) {
@@ -374,11 +416,20 @@ export function renderSolo(container, rawOpts, onExit) {
     snake.unshift({ x: nx, y: ny });
     if (willEat) {
       foodCount += 1;
-      score += food.bonus ? 25 : 10;
+      if (food.coffee) {
+        score += 30;
+        slowUntil = performance.now() + 6000;
+        toastText = "☕ Coffee break! +30 & slow-mo for 6s";
+        toastUntil = performance.now() + 2600;
+        playSfx("turn");
+      } else {
+        score += food.bonus ? 25 : 10;
+        playSfx("pop");
+      }
       if (score > best) {
         best = score;
         newBest = true;
-        saveBest(best);
+        saveBest(best, bossKey);
       }
       spawnFood();
       updateHud();
@@ -397,6 +448,7 @@ export function renderSolo(container, rawOpts, onExit) {
         mgrTimer = 0;
         mgrDuration = bossCfg.warnMs;
         watchExposedMs = 0;
+        playSfx("alert");
       }
     } else if (mgrState === "approaching") {
       if (mgrTimer >= mgrDuration) {
@@ -417,14 +469,14 @@ export function renderSolo(container, rawOpts, onExit) {
       }
 
       if (mgrTimer >= mgrDuration) {
-        // Manager leaves!
         if (tab === "work") {
           escapes += 1;
           score += 50;
+          playSfx("win");
           if (score > best) {
             best = score;
             newBest = true;
-            saveBest(best);
+            saveBest(best, bossKey);
           }
           toastText = pickRandom(ESCAPE_LINES);
           toastUntil = performance.now() + 2600;
@@ -755,20 +807,34 @@ export function renderSolo(container, rawOpts, onExit) {
       }
     }
 
-    // Food pellet (regular crimson apple or golden bonus pellet)
+    // Food pellet (regular apple, golden bonus, or coffee cup power-up)
     const fx = food.x * cw + cw / 2;
     const fy = food.y * ch + ch / 2;
-    ctx2d.beginPath();
-    ctx2d.arc(fx, fy, Math.min(cw, ch) * (food.bonus ? 0.36 : 0.3), 0, Math.PI * 2);
-    ctx2d.fillStyle = food.bonus ? "#f0c259" : "#d94155";
-    ctx2d.fill();
-    if (food.bonus) {
-      ctx2d.strokeStyle = "#fff1c7";
-      ctx2d.lineWidth = 2;
+    if (food.coffee) {
+      ctx2d.beginPath();
+      ctx2d.arc(fx, fy, Math.min(cw, ch) * 0.42, 0, Math.PI * 2);
+      ctx2d.fillStyle = "#F2E7D3";
+      ctx2d.fill();
+      ctx2d.strokeStyle = "#F69176";
+      ctx2d.lineWidth = 2.5;
       ctx2d.stroke();
+      ctx2d.font = `${Math.round(Math.min(cw, ch) * 0.56)}px sans-serif`;
+      ctx2d.textAlign = "center";
+      ctx2d.textBaseline = "middle";
+      ctx2d.fillText("☕", fx, fy + 1);
+    } else {
+      ctx2d.beginPath();
+      ctx2d.arc(fx, fy, Math.min(cw, ch) * (food.bonus ? 0.36 : 0.3), 0, Math.PI * 2);
+      ctx2d.fillStyle = food.bonus ? "#f0c259" : "#F69176";
+      ctx2d.fill();
+      if (food.bonus) {
+        ctx2d.strokeStyle = "#fff1c7";
+        ctx2d.lineWidth = 2;
+        ctx2d.stroke();
+      }
     }
 
-    // Snake segments
+    // Snake segments using selected skin
     for (let i = snake.length - 1; i >= 0; i--) {
       const seg = snake[i];
       const pad = i === 0 ? 2 : 3;
@@ -776,14 +842,14 @@ export function renderSolo(container, rawOpts, onExit) {
       const ry = seg.y * ch + pad;
       const rw = cw - pad * 2;
       const rh = ch - pad * 2;
-      ctx2d.fillStyle = i === 0 ? "#69d8a8" : `rgba(61, 155, 118, ${Math.max(0.42, 0.95 - i * 0.015)})`;
+      ctx2d.fillStyle = i === 0 ? skinCfg.head : `rgba(${skinCfg.body}, ${Math.max(0.42, 0.95 - i * 0.015)})`;
       ctx2d.beginPath();
       ctx2d.roundRect(rx, ry, rw, rh, 6);
       ctx2d.fill();
 
       // Eyes on head
       if (i === 0) {
-        ctx2d.fillStyle = "#121011";
+        ctx2d.fillStyle = skinCfg.eye;
         const cx = seg.x * cw + cw / 2;
         const cy = seg.y * ch + ch / 2;
         const ox = dir.x * 5;

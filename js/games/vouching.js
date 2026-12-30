@@ -1,4 +1,6 @@
-import { el, imgEl, optionChips, shuffle, pickRandom, storageGet, storageSet, formatClock } from "../utils.js";
+import { el, imgEl, optionChips, shuffle, pickRandom, storageGet, storageSet, formatClock, copyText } from "../utils.js";
+import { playSfx } from "../sound.js";
+import { getDailySeed, seededRandom, seededShuffle, todayKey, recordGamePlay, recordGameResult, recordDailyComplete, isDailyComplete } from "../stats.js";
 
 const VOUCHING_ART = "./assets/vouching_card.svg";
 const BEST_KEY = "fgVouchingBest";
@@ -6,7 +8,7 @@ const BEST_KEY = "fgVouchingBest";
 export const meta = {
   id: "vouching",
   name: "Vouching",
-  tag: "Solo Audit Challenge",
+  tag: "Solo Audit · Daily",
   shortDesc: "Cross-check paper vouchers against the ledger register by date, vendor name, and ₹ amount!",
   cover: VOUCHING_ART,
   minPlayers: 1,
@@ -18,9 +20,11 @@ export const meta = {
     "Compare each paper voucher's Date, Name, and ₹ Amount against the Ledger list.",
     "Optionally tap the matching Ledger row to link it for a +50 linking bonus.",
     "Stamp each voucher: Match ✓, Amount Diff ₹, Date Diff, or Not in List ✗.",
+    "Daily Audit gives everyone the exact same ledger every day — compare scores with your squad!",
     "Shortcuts: ← / → switch vouchers, 1 / 2 / 3 / 4 apply stamps, Enter submits the audit."
   ],
   defaultOptions: {
+    mode: "daily",
     level: "article",
     timer: "timed"
   }
@@ -75,6 +79,15 @@ export function renderOptions(opts, onChange) {
   const wrap = el("div", null, "opts-block");
   wrap.append(
     optionChips(
+      "Challenge",
+      [
+        { value: "daily", label: isDailyComplete("vouching") ? "Daily Audit ✓" : "Daily Audit 🔥" },
+        { value: "random", label: "Practice Batch" }
+      ],
+      opts.mode || "daily",
+      (v) => onChange({ mode: v })
+    ),
+    optionChips(
       "Difficulty",
       [
         { value: "junior", label: "Junior (6)" },
@@ -107,8 +120,8 @@ function formatDate(dayOfApril, monthIdx = 3, year = 2026) {
   return `${dd} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
-function makeWrongAmount(amount, level) {
-  // Try digit transposition for authentic audit catches (e.g. 4850 -> 4580)
+function makeWrongAmount(amount, level, rng = Math.random) {
+  const pick = (arr) => arr[Math.floor(rng() * arr.length)];
   const str = String(amount);
   if (level !== "junior" && str.length >= 3) {
     const chars = str.split("");
@@ -126,38 +139,31 @@ function makeWrongAmount(amount, level) {
       : level === "article"
         ? [100, -100, 250, -250, 90, -90, 450]
         : [10, -10, 50, -50, 90, -90, 180, -180];
-  const pick = pickRandom(deltas);
-  const res = amount + pick;
+  const res = amount + pick(deltas);
   return res > 0 && res !== amount ? res : amount + 100;
 }
 
-function makeAmount(level) {
-  if (level === "junior") {
-    return (Math.floor(Math.random() * 18) + 3) * 250; // ₹750 - ₹5,000 clean
-  }
-  if (level === "article") {
-    const base = (Math.floor(Math.random() * 45) + 8) * 100;
-    const tail = pickRandom([0, 20, 40, 50, 60, 80]);
-    return base + tail;
-  }
-  // Partner: realistic GST-ish figures
-  const base = (Math.floor(Math.random() * 80) + 12) * 100;
-  const tail = pickRandom([15, 25, 35, 45, 55, 75, 85, 95]);
-  return base + tail;
+function makeAmount(level, rng = Math.random) {
+  const pick = (arr) => arr[Math.floor(rng() * arr.length)];
+  if (level === "junior") return (Math.floor(rng() * 18) + 3) * 250;
+  if (level === "article") return (Math.floor(rng() * 45) + 8) * 100 + pick([0, 20, 40, 50, 60, 80]);
+  return (Math.floor(rng() * 80) + 12) * 100 + pick([15, 25, 35, 45, 55, 75, 85, 95]);
 }
 
-export function generateAuditBatch(level = "article") {
+export function generateAuditBatch(level = "article", mode = "random") {
   const cfg = LEVELS[level] || LEVELS.article;
   const n = cfg.count;
-  const chosen = shuffle(VENDORS);
+  const isDaily = mode === "daily";
+  const rng = isDaily ? seededRandom(getDailySeed(`vouching:${level}`, todayKey())) : Math.random;
+  const shuf = (arr) => (isDaily ? seededShuffle(arr, rng) : shuffle(arr));
+  const pick = (arr) => arr[Math.floor(rng() * arr.length)];
+
+  const chosen = shuf(VENDORS);
   const ledgerVendors = chosen.slice(0, n);
   const extraVendors = chosen.slice(n);
 
-  // Pick a random month for freshness
-  const monthIdx = pickRandom([0, 1, 2, 3, 6, 7, 8, 9, 10]);
-
-  // Build unique chronological ledger dates
-  const dayPool = shuffle(Array.from({ length: 24 }, (_, i) => i + 2)).slice(0, n).sort((a, b) => a - b);
+  const monthIdx = pick([0, 1, 2, 3, 6, 7, 8, 9, 10]);
+  const dayPool = shuf(Array.from({ length: 24 }, (_, i) => i + 2)).slice(0, n).sort((a, b) => a - b);
 
   const ledger = ledgerVendors.map((v, i) => ({
     id: `L${i + 1}`,
@@ -166,23 +172,22 @@ export function generateAuditBatch(level = "article") {
     date: formatDate(dayPool[i], monthIdx, 2026),
     name: v.name,
     note: v.note,
-    amount: makeAmount(level)
+    amount: makeAmount(level, rng)
   }));
 
-  // Decide guaranteed balanced mix of verdicts
   const missingCount = Math.min(extraVendors.length, Math.max(1, Math.floor(n / 4)));
   const amtDiffCount = Math.max(1, Math.floor(n / 4));
   const dateDiffCount = Math.max(1, Math.floor(n / 4));
   const matchCount = Math.max(1, n - missingCount - amtDiffCount - dateDiffCount);
 
-  const verdicts = shuffle([
+  const verdicts = shuf([
     ...Array(matchCount).fill("match"),
     ...Array(amtDiffCount).fill("amount_mismatch"),
     ...Array(dateDiffCount).fill("date_mismatch"),
     ...Array(missingCount).fill("missing")
   ]);
 
-  const ledgerOrder = shuffle(ledger.slice());
+  const ledgerOrder = shuf(ledger.slice());
   let ledgerPtr = 0;
   let extraPtr = 0;
 
@@ -190,14 +195,14 @@ export function generateAuditBatch(level = "article") {
     const num = `VCH-${101 + idx}`;
     if (truth === "missing") {
       const ev = extraVendors[extraPtr++ % extraVendors.length];
-      const day = pickRandom(dayPool);
+      const day = pick(dayPool);
       return {
         id: `V${idx + 1}`,
         num,
         date: formatDate(day, monthIdx, 2026),
         name: ev.name,
         note: ev.note,
-        amount: makeAmount(level),
+        amount: makeAmount(level, rng),
         truth,
         ledgerId: null,
         reason: "No matching entry found in the ledger list."
@@ -220,7 +225,7 @@ export function generateAuditBatch(level = "article") {
     }
 
     if (truth === "amount_mismatch") {
-      const wrongAmt = makeWrongAmount(row.amount, level);
+      const wrongAmt = makeWrongAmount(row.amount, level, rng);
       return {
         id: `V${idx + 1}`,
         num,
@@ -234,8 +239,7 @@ export function generateAuditBatch(level = "article") {
       };
     }
 
-    // date_mismatch
-    const offset = pickRandom([-4, -3, -2, -1, 1, 2, 3, 4]);
+    const offset = pick([-4, -3, -2, -1, 1, 2, 3, 4]);
     let altDay = row.day + offset;
     if (altDay < 1) altDay = row.day + Math.abs(offset);
     if (altDay > 28) altDay = row.day - Math.abs(offset);
@@ -254,11 +258,11 @@ export function generateAuditBatch(level = "article") {
     };
   });
 
-  // Sort vouchers randomly so player hunts through the ledger list
   return {
     level,
+    mode,
     ledger,
-    vouchers: shuffle(vouchers)
+    vouchers: shuf(vouchers)
   };
 }
 
@@ -335,7 +339,9 @@ export function renderSolo(container, rawOpts, onExit) {
   const levelCfg = LEVELS[opts.level] || LEVELS.article;
   const timed = (opts.timer || "timed") === "timed";
 
-  let batch = generateAuditBatch(opts.level);
+  const mode = opts.mode || "daily";
+  const isDaily = mode === "daily";
+  let batch = generateAuditBatch(opts.level, mode);
   let activeIdx = 0;
   let marks = {}; // { [voucherId]: verdictId }
   let links = {}; // { [voucherId]: ledgerId }
@@ -365,13 +371,17 @@ export function renderSolo(container, rawOpts, onExit) {
     } else {
       newBest = false;
     }
+    playSfx(result.pct >= 80 ? "win" : "turn");
+    recordGamePlay("vouching");
+    recordGameResult("vouching", { won: result.pct >= 80, score: result.score });
+    if (isDaily) recordDailyComplete("vouching");
     paint();
     window.scrollTo(0, 0);
   }
 
   function startNewBatch() {
     stopTimer();
-    batch = generateAuditBatch(opts.level);
+    batch = generateAuditBatch(opts.level, "random");
     activeIdx = 0;
     marks = {};
     links = {};
@@ -514,15 +524,22 @@ export function renderSolo(container, rawOpts, onExit) {
       });
       root.append(recList);
 
-      const actRow = el("div", null, "share-row vch-end-actions");
-      const retryBtn = el("button", "New Audit Batch", "btn go", startNewBatch);
+      const actRow = el("div", null, "share-row share-row-3 vch-end-actions");
+      const shareBtn = el("button", "Share Score", "btn ghost", async () => {
+        const tag = isDaily ? `Daily Audit ${todayKey()}` : `Practice (${levelCfg.label})`;
+        await copyText(`🧾 Vouching ${tag}\nScore: ${res.score} (${res.pct}% · ${res.grade})\nhttps://kishoreakash-2.github.io/office-games/`);
+        shareBtn.textContent = "Copied!";
+        setTimeout(() => { shareBtn.textContent = "Share Score"; }, 1600);
+      });
+      shareBtn.type = "button";
+      const retryBtn = el("button", "New Batch", "btn go", startNewBatch);
       retryBtn.type = "button";
-      const backBtn = el("button", "Back to Games", "btn ghost", () => {
+      const backBtn = el("button", "Back", "btn ghost", () => {
         cleanup();
         if (onExit) onExit();
       });
       backBtn.type = "button";
-      actRow.append(retryBtn, backBtn);
+      actRow.append(retryBtn, shareBtn, backBtn);
       root.append(actRow);
       container.append(root);
       return;

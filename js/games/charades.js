@@ -21,7 +21,8 @@ export const meta = {
   defaultOptions: {
     era: "all",
     turnSec: 90,
-    roundsPerPlayer: 1
+    roundsPerPlayer: 1,
+    customWords: ""
   }
 };
 
@@ -116,6 +117,13 @@ export function cleanup() {
   }
 }
 
+export function getTurnInfo(room) {
+  const ch = room?.ch;
+  if (!ch || !Array.isArray(ch.order) || room.phase === "lobby" || room.phase === "over") return null;
+  const actor = ch.order[ch.turnIndex || 0];
+  return actor ? { playerId: actor, key: `ch:${ch.turnIndex}:${room.phase}`, label: "Your turn to act!" } : null;
+}
+
 export function renderOptions(opts, onChange) {
   const wrap = el("div", null, "opts-block");
   wrap.append(
@@ -125,7 +133,8 @@ export function renderOptions(opts, onChange) {
         { value: "all", label: "All Mix" },
         { value: "classic", label: "80s–00s" },
         { value: "modern", label: "2010s+" },
-        { value: "comedy", label: "Comedy" }
+        { value: "comedy", label: "Comedy" },
+        { value: "custom", label: "Custom Only" }
       ],
       opts.era || "all",
       (v) => onChange({ era: v })
@@ -143,18 +152,41 @@ export function renderOptions(opts, onChange) {
       (v) => onChange({ roundsPerPlayer: v })
     )
   );
+  const customRow = el("div", null, "opt-row custom-pack-row");
+  customRow.append(el("span", "Custom word pack (comma-separated, optional)", "opt-label"));
+  const ta = document.createElement("textarea");
+  ta.className = "input custom-pack-input";
+  ta.rows = 2;
+  ta.placeholder = "e.g. Filter Coffee, Standup Meeting, Monday Blues, Interstellar";
+  ta.value = opts.customWords || "";
+  ta.addEventListener("change", () => onChange({ customWords: ta.value }));
+  customRow.append(ta);
+  wrap.append(customRow);
   return wrap;
 }
 
-function getPool(era) {
-  if (!era || era === "all") return MOVIES;
-  const filtered = MOVIES.filter((m) => m.era === era);
-  return filtered.length ? filtered : MOVIES;
+function parseCustomWords(raw) {
+  return String(raw || "")
+    .split(/[,\n]+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length >= 2)
+    .slice(0, 60)
+    .map((title) => ({ title, year: "Custom", genre: "Squad Pack", era: "custom" }));
 }
 
-function drawMovie(era, usedTitles) {
-  const pool = getPool(era).filter((m) => !usedTitles.includes(m.title));
-  const m = pickRandom(pool.length ? pool : getPool(era));
+function getPool(era, customWords = "") {
+  const custom = parseCustomWords(customWords);
+  if (era === "custom") return custom.length ? custom : MOVIES;
+  if (!era || era === "all") return custom.length ? [...custom, ...MOVIES] : MOVIES;
+  const filtered = MOVIES.filter((m) => m.era === era);
+  const base = filtered.length ? filtered : MOVIES;
+  return custom.length ? [...custom, ...base] : base;
+}
+
+function drawMovie(era, usedTitles, customWords = "") {
+  const all = getPool(era, customWords);
+  const pool = all.filter((m) => !usedTitles.includes(m.title));
+  const m = pickRandom(pool.length ? pool : all);
   return {
     title: m.title,
     year: m.year,
@@ -198,9 +230,10 @@ function startTurn(ctx) {
   const { room } = ctx;
   const ch = room.ch || {};
   const era = room.options?.era || "all";
+  const customWords = room.options?.customWords || "";
   const sec = Number(room.options?.turnSec || 90);
   const used = Array.isArray(ch.used) ? ch.used.slice() : [];
-  const movie = drawMovie(era, used);
+  const movie = drawMovie(era, used, customWords);
   used.push(movie.title);
 
   ctx.updateRoom({
@@ -219,8 +252,9 @@ function skipMovie(ctx) {
   const ch = room.ch || {};
   if ((ch.skipsLeft || 0) <= 0) return;
   const era = room.options?.era || "all";
+  const customWords = room.options?.customWords || "";
   const used = Array.isArray(ch.used) ? ch.used.slice() : [];
-  const movie = drawMovie(era, used);
+  const movie = drawMovie(era, used, customWords);
   used.push(movie.title);
 
   ctx.updateRoom({

@@ -1,0 +1,29 @@
+{
+  "name": "Friends Games — Office Breaks & Party Rooms",
+  "short_name": "Friends Games",
+  "description": "Play Mafia, Raja Rani, UNO Flip, Bluff, Ludo, Citadels, Draw & Guess, Spy Words, Escape the Manager, Vouching, Office Wordle, and Memory Match.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FCF8F3",
+  "theme_color": "#223E5B",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

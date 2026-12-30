@@ -1,10 +1,13 @@
-import { roomRef, set, onValue } from "./firebase.js";
+import { roomRef, set, onValue, remove } from "./firebase.js";
 import { el, svgIcon, storageGet, storageSet } from "./utils.js";
+import { playSfx } from "./sound.js";
 
 const CHAT_ICON = `<path d="M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.4 0-2.8-.34-4-.95L3 21l1.45-5.1A8.5 8.5 0 1 1 21 12Z"/>`;
 const SEND_ICON = `<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/>`;
 const CLOSE_ICON = `<path d="M18 6 6 18M6 6l12 12"/>`;
+const REPLY_ICON = `<path d="M9 14 4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/>`;
 const QUICK_REACTIONS = ["😂", "🔥", "👀", "🤫", "👏", "😱", "GG!", "BLUFF!"];
+export const BURST_EMOJIS = ["👏", "😂", "😱", "🔥"];
 
 export const AVATAR_TONES = [
   { name: "Navy", bg: "#223E5B", fg: "#FCF8F3" },
@@ -16,7 +19,13 @@ export const AVATAR_TONES = [
 ];
 
 let mountEl = null;
+let burstRootEl = null;
 let unsubChat = null;
+let unsubTyping = null;
+let unsubBursts = null;
+let typingStopTimer = null;
+let lastTypingSent = 0;
+
 let activeRoomCode = null;
 let isLounge = false;
 let myId = null;
@@ -24,8 +33,11 @@ let getNameFn = () => "Player";
 let metaNote = "";
 let playerCount = 0;
 
-let messages = []; // [{ id, uid, name, text, ts, tone }]
+let messages = []; // [{ id, uid, name, text, ts, tone, kind, replyTo }]
 let seenIds = new Set();
+let seenBurstIds = new Set();
+let burstInitialLoaded = false;
+let typingOthers = [];
 let initialLoaded = false;
 let isOpen = false;
 let isEmbedded = false;
@@ -33,6 +45,7 @@ let fabAllowed = true;
 let unread = 0;
 let sending = false;
 let draftText = "";
+let replyTarget = null; // { id, name, text }
 let chatError = "";
 let onUnreadCb = null;
 
@@ -46,6 +59,9 @@ let subEl = null;
 let closeBtn = null;
 let noteEl = null;
 let listEl = null;
+let typingEl = null;
+let replyBarEl = null;
+let replyBarTextEl = null;
 let inputEl = null;
 let sendBtn = null;
 
@@ -96,6 +112,116 @@ export function getUnreadCount() {
   return unread;
 }
 
+export function initBurstLayer(containerEl) {
+  burstRootEl = containerEl;
+}
+
+function spawnBurstVisual(emoji, senderName) {
+  if (!burstRootEl) return;
+  const node = el("div", null, "burst-float");
+  node.style.left = `${14 + Math.random() * 72}%`;
+  node.style.setProperty("--burst-drift", `${(Math.random() - 0.5) * 60}px`);
+  node.append(el("span", emoji, "burst-emoji"));
+  if (senderName) node.append(el("span", senderName, "burst-tag"));
+  burstRootEl.append(node);
+  setTimeout(() => node.remove(), 2200);
+}
+
+export async function sendBurst(emoji) {
+  if (!activeRoomCode || isLounge) return;
+  const name = (getNameFn() || "Player").trim().slice(0, 12) || "Player";
+  const id = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+  playSfx("pop");
+  try {
+    await set(roomRef(activeRoomCode, `bursts/${id}`), {
+      emoji: String(emoji || "👏").slice(0, 4),
+      name,
+      uid: myId,
+      ts: Date.now()
+    });
+  } catch {
+    // ignore offline burst failure
+  }
+}
+
+export async function postSystemEvent(targetCode, text) {
+  const roomCode = targetCode || activeRoomCode;
+  if (!roomCode || roomCode === "LOUNGE") return;
+  const clean = String(text || "").trim().slice(0, 180);
+  if (!clean) return;
+  const key = `${String(Date.now()).padStart(14, "0")}_sys_${Math.random().toString(36).slice(2, 6)}`;
+  try {
+    await set(roomRef(roomCode, `chat/${key}`), {
+      uid: "system",
+      name: "Match",
+      kind: "system",
+      text: clean,
+      ts: Date.now()
+    });
+  } catch {
+    // non-fatal event post
+  }
+}
+
+function clearReplyTarget() {
+  replyTarget = null;
+  if (replyBarEl) replyBarEl.hidden = true;
+}
+
+function setReplyTarget(m) {
+  if (!m || m.kind === "system") return;
+  replyTarget = {
+    id: m.id,
+    name: m.name || "Friend",
+    text: String(m.text || "").slice(0, 72)
+  };
+  if (replyBarEl && replyBarTextEl) {
+    replyBarTextEl.textContent = `Replying to ${replyTarget.name}: ${replyTarget.text}`;
+    replyBarEl.hidden = false;
+  }
+  if (inputEl) inputEl.focus();
+}
+
+function signalTyping(active) {
+  if (!activeRoomCode || !myId) return;
+  const now = Date.now();
+  if (active) {
+    if (now - lastTypingSent > 1800) {
+      lastTypingSent = now;
+      set(roomRef(activeRoomCode, `typing/${myId}`), {
+        name: (getNameFn() || "Player").trim().slice(0, 14) || "Player",
+        ts: now
+      }).catch(() => {});
+    }
+    if (typingStopTimer) clearTimeout(typingStopTimer);
+    typingStopTimer = setTimeout(() => signalTyping(false), 3200);
+  } else {
+    lastTypingSent = 0;
+    if (typingStopTimer) {
+      clearTimeout(typingStopTimer);
+      typingStopTimer = null;
+    }
+    remove(roomRef(activeRoomCode, `typing/${myId}`)).catch(() => {});
+  }
+}
+
+function updateTypingBanner() {
+  if (!typingEl) return;
+  if (!typingOthers.length) {
+    typingEl.hidden = true;
+    typingEl.textContent = "";
+    return;
+  }
+  const label =
+    typingOthers.length === 1
+      ? `${typingOthers[0]} is typing…`
+      : typingOthers.length === 2
+        ? `${typingOthers[0]} & ${typingOthers[1]} are typing…`
+        : `${typingOthers.length} players are typing…`;
+  typingEl.textContent = label;
+  typingEl.hidden = false;
+}
+
 function buildChrome() {
   if (!mountEl || fabBtn) return;
   mountEl.textContent = "";
@@ -135,9 +261,24 @@ function buildChrome() {
 
   listEl = el("div", null, "chat-list");
 
+  typingEl = el("div", "", "chat-typing");
+  typingEl.hidden = true;
+
+  replyBarEl = el("div", null, "chat-reply-bar");
+  replyBarEl.hidden = true;
+  replyBarTextEl = el("span", "", "chat-reply-preview");
+  const cancelReply = el("button", null, "chat-reply-cancel", clearReplyTarget);
+  cancelReply.type = "button";
+  cancelReply.setAttribute("aria-label", "Cancel reply");
+  cancelReply.append(svgIcon(CLOSE_ICON, "ico"));
+  replyBarEl.append(replyBarTextEl, cancelReply);
+
   const reactions = el("div", null, "chat-reactions");
   QUICK_REACTIONS.forEach((txt) => {
-    const chip = el("button", txt, "chat-react-chip", () => sendMessage(txt));
+    const chip = el("button", txt, "chat-react-chip", () => {
+      if (BURST_EMOJIS.includes(txt) && !isLounge) sendBurst(txt);
+      sendMessage(txt);
+    });
     chip.type = "button";
     reactions.append(chip);
   });
@@ -152,6 +293,7 @@ function buildChrome() {
   inputEl.addEventListener("input", () => {
     draftText = inputEl.value;
     updateSendState();
+    signalTyping(Boolean(draftText.trim()));
   });
 
   sendBtn = el("button", null, "chat-send");
@@ -166,7 +308,7 @@ function buildChrome() {
   });
   form.append(inputEl, sendBtn);
 
-  drawerEl.append(header, noteEl, listEl, reactions, form);
+  drawerEl.append(header, noteEl, listEl, typingEl, replyBarEl, reactions, form);
   mountEl.append(fabBtn, backdropEl, drawerEl);
 
   window.addEventListener("keydown", (e) => {
@@ -243,7 +385,7 @@ function renderMessages(forceScroll = false) {
         "span",
         isLounge
           ? "Chat before starting a room, share room codes, or drop a quick reaction."
-          : "Chat, bluff, and drop quick reactions with your room."
+          : "Chat, reply, bluff, and fire live emoji bursts during matches."
       )
     );
     listEl.append(empty);
@@ -252,10 +394,18 @@ function renderMessages(forceScroll = false) {
 
   let prevUid = null;
   messages.forEach((m, idx) => {
+    if (m.kind === "system") {
+      prevUid = "system";
+      const pillRow = el("div", null, "chat-sys-row");
+      pillRow.append(el("span", m.text, "chat-system-pill"));
+      listEl.append(pillRow);
+      return;
+    }
+
     const isMe = m.uid === myId;
     const isFirstInGroup = prevUid !== m.uid;
     const nextMsg = messages[idx + 1];
-    const isLastInGroup = !nextMsg || nextMsg.uid !== m.uid;
+    const isLastInGroup = !nextMsg || nextMsg.kind === "system" || nextMsg.uid !== m.uid;
     prevUid = m.uid;
 
     const row = el(
@@ -279,7 +429,29 @@ function renderMessages(forceScroll = false) {
     if (!isMe && isFirstInGroup) {
       col.append(el("span", m.name || "Friend", "chat-sender"));
     }
-    col.append(el("div", m.text, "chat-bubble"));
+
+    const bubbleRow = el("div", null, "chat-bubble-row");
+    const bubble = el("div", null, "chat-bubble");
+    if (m.replyTo && m.replyTo.text) {
+      const q = el("div", null, "chat-reply-quote");
+      q.append(
+        el("strong", m.replyTo.name || "Friend"),
+        el("span", m.replyTo.text)
+      );
+      bubble.append(q);
+    }
+    bubble.append(el("span", m.text, "chat-bubble-text"));
+
+    const replyBtn = el("button", null, "chat-reply-btn", () => setReplyTarget(m));
+    replyBtn.type = "button";
+    replyBtn.title = "Reply";
+    replyBtn.setAttribute("aria-label", `Reply to ${m.name || "message"}`);
+    replyBtn.append(svgIcon(REPLY_ICON, "chat-reply-ico"));
+
+    if (isMe) bubbleRow.append(replyBtn, bubble);
+    else bubbleRow.append(bubble, replyBtn);
+
+    col.append(bubbleRow);
     const tsTxt = formatTime(m.ts);
     if (tsTxt && isLastInGroup) {
       col.append(el("span", tsTxt, "chat-time"));
@@ -341,6 +513,7 @@ async function sendMessage(rawText) {
 
   sending = true;
   updateSendState();
+  signalTyping(false);
   const key = `${String(Date.now()).padStart(14, "0")}_${String(myId || "p").slice(0, 4)}_${Math.random().toString(36).slice(2, 5)}`;
   const payload = {
     uid: myId,
@@ -349,6 +522,13 @@ async function sendMessage(rawText) {
     ts: Date.now(),
     tone: getMyAvatarToneIndex()
   };
+  if (replyTarget) {
+    payload.replyTo = {
+      id: replyTarget.id,
+      name: replyTarget.name,
+      text: replyTarget.text
+    };
+  }
 
   try {
     await set(roomRef(activeRoomCode, `chat/${key}`), payload);
@@ -356,6 +536,7 @@ async function sendMessage(rawText) {
       draftText = "";
       if (inputEl) inputEl.value = "";
     }
+    clearReplyTarget();
     scrollToBottom(true);
   } catch {
     chatError = "Could not send message. Check connection.";
@@ -390,10 +571,14 @@ export function attachRoomChat({ code, my, getName, count = 0, note = "", lounge
   metaNote = note;
   chatError = "";
   messages = [];
+  typingOthers = [];
   seenIds = new Set();
+  seenBurstIds = new Set();
+  burstInitialLoaded = false;
   initialLoaded = false;
   unread = 0;
   isOpen = false;
+  clearReplyTarget();
 
   if (!isEmbedded) {
     drawerEl.hidden = true;
@@ -403,6 +588,7 @@ export function attachRoomChat({ code, my, getName, count = 0, note = "", lounge
   updateHeader();
   updateBadge();
   updateSendState();
+  updateTypingBanner();
   renderMessages(true);
 
   unsubChat = onValue(
@@ -415,24 +601,29 @@ export function attachRoomChat({ code, my, getName, count = 0, note = "", lounge
           id,
           uid: m?.uid || "",
           name: m?.name || "Friend",
+          kind: m?.kind || "user",
           text: String(m?.text || ""),
           ts: Number(m?.ts || 0),
-          tone: typeof m?.tone === "number" ? m.tone : undefined
+          tone: typeof m?.tone === "number" ? m.tone : undefined,
+          replyTo: m?.replyTo || null
         }))
         .filter((m) => m.text.length > 0)
         .sort((a, b) => a.ts - b.ts || a.id.localeCompare(b.id))
-        .slice(-80);
+        .slice(-90);
 
       let newFromOthers = 0;
       next.forEach((m) => {
         if (!seenIds.has(m.id)) {
           seenIds.add(m.id);
-          if (initialLoaded && m.uid !== myId) newFromOthers += 1;
+          if (initialLoaded && m.kind !== "system" && m.uid !== myId) newFromOthers += 1;
         }
       });
       initialLoaded = true;
       messages = next;
 
+      if (newFromOthers > 0) {
+        playSfx("pop");
+      }
       if (!isOpen && !isEmbedded && newFromOthers > 0) {
         unread += newFromOthers;
         if (fabBtn && !fabBtn.hidden) {
@@ -454,6 +645,46 @@ export function attachRoomChat({ code, my, getName, count = 0, note = "", lounge
       }
     }
   );
+
+  unsubTyping = onValue(
+    roomRef(code, "typing"),
+    (snap) => {
+      const val = snap.val() || {};
+      const cutoff = Date.now() - 5500;
+      typingOthers = Object.entries(val)
+        .filter(([uid, info]) => uid !== myId && Number(info?.ts || 0) >= cutoff)
+        .map(([, info]) => String(info?.name || "Someone"));
+      updateTypingBanner();
+    },
+    () => {}
+  );
+
+  if (!isLounge) {
+    unsubBursts = onValue(
+      roomRef(code, "bursts"),
+      (snap) => {
+        const val = snap.val() || {};
+        const entries = Object.entries(val)
+          .filter(([, b]) => b && b.emoji)
+          .sort((a, b) => Number(a[1].ts || 0) - Number(b[1].ts || 0));
+        if (!burstInitialLoaded) {
+          entries.forEach(([id]) => seenBurstIds.add(id));
+          burstInitialLoaded = true;
+          return;
+        }
+        const now = Date.now();
+        entries.forEach(([id, b]) => {
+          if (!seenBurstIds.has(id)) {
+            seenBurstIds.add(id);
+            if (now - Number(b.ts || 0) < 6000) {
+              spawnBurstVisual(String(b.emoji), String(b.name || ""));
+            }
+          }
+        });
+      },
+      () => {}
+    );
+  }
 }
 
 export function syncChatMeta({ count = 0, note = "" }) {
@@ -463,20 +694,24 @@ export function syncChatMeta({ count = 0, note = "" }) {
 }
 
 export function detachRoomChat({ preserveEmbedded = false } = {}) {
-  if (unsubChat) {
-    unsubChat();
-    unsubChat = null;
-  }
+  signalTyping(false);
+  if (unsubChat) { unsubChat(); unsubChat = null; }
+  if (unsubTyping) { unsubTyping(); unsubTyping = null; }
+  if (unsubBursts) { unsubBursts(); unsubBursts = null; }
   activeRoomCode = null;
   isLounge = false;
   chatError = "";
   messages = [];
+  typingOthers = [];
   seenIds = new Set();
+  seenBurstIds = new Set();
+  burstInitialLoaded = false;
   initialLoaded = false;
   unread = 0;
   isOpen = false;
   draftText = "";
   metaNote = "";
+  clearReplyTarget();
   if (inputEl) inputEl.value = "";
   if (!preserveEmbedded) {
     unmountEmbeddedChat();
@@ -484,5 +719,6 @@ export function detachRoomChat({ preserveEmbedded = false } = {}) {
   if (drawerEl && !isEmbedded) drawerEl.hidden = true;
   if (backdropEl && !isEmbedded) backdropEl.hidden = true;
   syncFabVisibility();
+  updateTypingBanner();
   updateBadge();
 }

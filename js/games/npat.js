@@ -21,7 +21,8 @@ export const meta = {
   ],
   defaultOptions: {
     totalRounds: 5,
-    countdownSec: 15
+    countdownSec: 15,
+    customCats: ""
   }
 };
 
@@ -67,7 +68,32 @@ export function renderOptions(opts, onChange) {
       (v) => onChange({ countdownSec: v })
     )
   );
+  const customRow = el("div", null, "opt-row custom-pack-row");
+  customRow.append(el("span", "Custom theme pack (optional, 4 comma-separated)", "opt-label"));
+  const inp = document.createElement("input");
+  inp.className = "input";
+  inp.type = "text";
+  inp.placeholder = "e.g. Movie, Food, Celebrity, Office Excuse";
+  inp.value = opts.customCats || "";
+  inp.addEventListener("change", () => onChange({ customCats: inp.value }));
+  customRow.append(inp);
+  wrap.append(customRow);
   return wrap;
+}
+
+function getActiveCats(room) {
+  const raw = String(room?.options?.customCats || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (raw.length === 4) {
+    return CATS.map((base, idx) => ({
+      key: base.key,
+      label: raw[idx].slice(0, 18),
+      placeholder: `Starts with letter…`
+    }));
+  }
+  return CATS;
 }
 
 function nextLetter(used) {
@@ -266,9 +292,10 @@ export function render(container, ctx) {
     root.append(banner);
 
     const fields = el("div", null, "npat-fields");
-    const allValidCheck = () => CATS.every(({ key }) => startsWithLetter(draft[key], letter));
+    const activeCats = getActiveCats(room);
+    const allValidCheck = () => activeCats.every(({ key }) => startsWithLetter(draft[key], letter));
 
-    CATS.forEach(({ key, label, placeholder }) => {
+    activeCats.forEach(({ key, label, placeholder }) => {
       const wrap = el("label", null, "npat-field");
       const topRow = el("span", null, "npat-label-row");
       topRow.append(el("span", label, "npat-label"));
@@ -350,7 +377,7 @@ export function render(container, ctx) {
       )
     );
 
-    CATS.forEach(({ key, label }) => {
+    getActiveCats(room).forEach(({ key, label }) => {
       const block = el("div", null, "score-block");
       block.append(el("h3", label, "score-cat"));
       playerIds.forEach((id) => {

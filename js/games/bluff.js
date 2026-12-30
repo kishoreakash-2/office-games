@@ -1,4 +1,5 @@
 import { el, shuffle, optionChips } from "../utils.js";
+import { playSfx } from "../sound.js";
 
 const BLUFF_ART = "./assets/bluff_card.svg";
 
@@ -10,6 +11,7 @@ export const meta = {
   cover: BLUFF_ART,
   minPlayers: 2,
   maxPlayers: 12,
+  supportsBots: true,
   accent: "#c92a3e",
   icon: `<rect x="4" y="4" width="11" height="16" rx="2"/><rect x="9" y="4" width="11" height="16" rx="2"/><path d="M14.5 9.5l2 2.5-2 2.5-2-2.5z"/>`,
   rules: [
@@ -748,6 +750,7 @@ export function render(container, ctx) {
       selected: isSel,
       onClick: () => {
         if (!isMyTurn) return;
+        playSfx("card");
         if (selectedIds.has(card.i)) selectedIds.delete(card.i);
         else selectedIds.add(card.i);
         ctx.rerender();
@@ -758,4 +761,67 @@ export function render(container, ctx) {
   root.append(handGrid);
 
   container.append(root);
+}
+
+export function getTurnInfo(room) {
+  const bf = room?.bf;
+  if (!bf || room.phase !== "play" || !Array.isArray(bf.order)) return null;
+  const uid = bf.order[bf.turn || 0];
+  if (!uid) return null;
+  return {
+    playerId: uid,
+    key: `bf:${bf.turn}:${bf.table?.length || 0}:${bf.lastDrop?.by || "n"}`,
+    label: "Your Bluff turn!"
+  };
+}
+
+export async function runBotTurn(ctx, botId) {
+  const { room, nameOf } = ctx;
+  if (room?.phase !== "play" || !room.bf) return;
+  const st = getState(room.bf);
+  if (st.order[st.turn] !== botId) return;
+  const hand = st.hands[botId] || [];
+
+  // Lead new pile
+  if (!st.claim) {
+    const starter = st.opening
+      ? hand.find((c) => c.r === "7" && c.s === "S") || hand[0]
+      : hand[0];
+    if (!starter) return;
+    const res = applyDrop(st, botId, [starter.i], starter.r, starter.s, nameOf);
+    if (res) await ctx.updateRoom(res);
+    return;
+  }
+
+  // Play honestly if bot holds matching card
+  const matches = hand.filter((c) => c.r === st.claim.rank && c.s === st.claim.suit);
+  if (matches.length) {
+    const res = applyDrop(st, botId, matches.slice(0, 1).map((c) => c.i), st.claim.rank, st.claim.suit, nameOf);
+    if (res) {
+      await ctx.updateRoom(res);
+      if (res.phase === "over" && ctx.postEvent) ctx.postEvent(`${res.winner} won Bluff! 🃏`);
+      return;
+    }
+  }
+
+  // Occasionally challenge big drops, otherwise pass
+  if (st.lastDrop && st.lastDrop.by !== botId && Math.random() < (st.lastDrop.count >= 3 ? 0.55 : 0.22)) {
+    const res = applyChallenge(st, botId, nameOf);
+    if (res) {
+      await ctx.updateRoom(res);
+      if (ctx.postEvent) ctx.postEvent(`${nameOf(botId)} called BLUFF on ${nameOf(st.lastDrop.by)}!`);
+      return;
+    }
+  }
+  const passRes = applyPass(st, botId, nameOf);
+  if (passRes) await ctx.updateRoom(passRes);
+}
+
+export async function skipTurn(ctx) {
+  const { room, nameOf } = ctx;
+  if (room?.phase !== "play" || !room.bf) return;
+  const st = getState(room.bf);
+  const skipped = st.order[st.turn];
+  const res = applyPass(st, skipped, nameOf);
+  if (res) await ctx.updateRoom({ ...res, log: `${nameOf(skipped)} was skipped.` });
 }

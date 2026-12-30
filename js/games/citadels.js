@@ -1,4 +1,5 @@
 import { el, shuffle, optionChips } from "../utils.js";
+import { playSfx } from "../sound.js";
 
 const CITADELS_ART = "./assets/citadels_card.svg";
 
@@ -10,6 +11,7 @@ export const meta = {
   cover: CITADELS_ART,
   minPlayers: 2,
   maxPlayers: 7,
+  supportsBots: true,
   accent: "#A8641D",
   icon: `<path d="M3 20h18M5 20V10l3-2 3 2v10M13 20V6l4-3 4 3v14"/><path d="M8 14h1M16 10h2M16 14h2"/>`,
   rules: [
@@ -1181,4 +1183,63 @@ export function render(container, ctx) {
   }
 
   container.append(wrap);
+}
+
+export function getTurnInfo(room) {
+  const st = room?.citadels;
+  if (!st || st.stage === "over" || !st.turn) return null;
+  return {
+    playerId: st.turn,
+    key: `ct:${st.round || 1}:${st.stage}:${st.draftIdx || 0}:${st.callRank || 0}:${st.turn}:${st.gathered ? 1 : 0}`,
+    label: st.stage === "draft" ? "Draft your role!" : "Your Citadels turn!"
+  };
+}
+
+export async function runBotTurn(ctx, botId) {
+  const st = ctx.room?.citadels;
+  if (!st || st.stage === "over" || st.turn !== botId) return;
+
+  if (st.stage === "draft") {
+    const avail = (st.draftPool || []).slice();
+    if (!avail.length) return;
+    const rank = avail[Math.floor(Math.random() * avail.length)];
+    await ctx.setPath("citadels", pickCharacter(st, botId, rank, ctx.nameOf));
+    return;
+  }
+
+  if (st.stage === "call") {
+    let next = st;
+    if (!next.gathered) {
+      next = gatherGold(next, botId, ctx.nameOf);
+    }
+    if (!next.incomeClaimed) {
+      next = claimIncome(next, botId, ctx.nameOf);
+    }
+    // Build highest-cost affordable non-duplicate district if available
+    const me = next.players[botId];
+    if (me && (next.buildsLeft || 0) > 0) {
+      const candidates = (me.hand || [])
+        .filter((d) => !hasDistrict(me.city, d.name) && d.cost <= (me.gold || 0))
+        .sort((a, b) => b.cost - a.cost);
+      if (candidates.length) {
+        next = buildDistrict(next, botId, candidates[0].id, ctx.nameOf);
+      }
+    }
+    next = advanceCall(next, ctx.nameOf);
+    await ctx.setPath("citadels", next);
+    if (next.stage === "over" && next.winner && ctx.postEvent) {
+      ctx.postEvent(`${ctx.nameOf(next.winner)} won Citadels! 🏰`);
+      if (ctx.recordWin) ctx.recordWin([next.winner], { [next.winner]: 30 });
+    }
+  }
+}
+
+export async function skipTurn(ctx) {
+  const st = ctx.room?.citadels;
+  if (!st || st.stage === "over") return;
+  if (st.stage === "draft" && (st.draftPool || []).length) {
+    await ctx.setPath("citadels", pickCharacter(st, st.turn, st.draftPool[0], ctx.nameOf));
+  } else if (st.stage === "call") {
+    await ctx.setPath("citadels", advanceCall(st, ctx.nameOf));
+  }
 }
