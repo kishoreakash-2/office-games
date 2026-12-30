@@ -1,13 +1,9 @@
 export const BOT_PREFIX = "bot_";
 
 export const BOT_NAMES = [
-  "Chip Bot",
-  "Daisy Bot",
-  "Pixel Bot",
-  "Sunny Bot",
-  "Nova Bot",
-  "Breeze Bot",
-  "Cocoa Bot"
+  "JARVIS",
+  "Samantha",
+  "TARS"
 ];
 
 export function isBotId(id) {
