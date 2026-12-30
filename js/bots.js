@@ -3,7 +3,14 @@ export const BOT_PREFIX = "bot_";
 export const BOT_NAMES = [
   "JARVIS",
   "Samantha",
-  "TARS"
+  "TARS",
+  "WALL-E",
+  "Baymax",
+  "Skynet",
+  "HAL-9000",
+  "Ava",
+  "T-800",
+  "David"
 ];
 
 export function isBotId(id) {
