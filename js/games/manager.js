@@ -6,6 +6,12 @@ const MGR_ART = {
   watching: "./assets/manager_watching.jpg"
 };
 
+const MGR_ART_FEMALE = {
+  away: "./assets/manager_f_away.jpg",
+  approaching: "./assets/manager_f_approaching.jpg",
+  watching: "./assets/manager_f_watching.jpg"
+};
+
 export const meta = {
   id: "manager",
   name: "Escape the Manager",
@@ -194,18 +200,19 @@ function saveBest(val) {
 export function renderSolo(container, rawOpts, onExit) {
   cleanup();
 
-  // Preload patrol portraits so state transitions swap instantaneously
-  Object.values(MGR_ART).forEach((src) => {
-    const pre = new Image();
-    pre.src = src;
-  });
-
   const opts = { ...meta.defaultOptions, ...(rawOpts || {}) };
   const bossCfg = BOSS_MODES[opts.boss] || BOSS_MODES.normal;
+  const activeArt = opts.boss === "micro" ? MGR_ART_FEMALE : MGR_ART;
   const disguise = DISGUISES[opts.disguise] || DISGUISES.sheet;
   const baseStepMs = opts.speed === "fast" ? 155 : 210;
   const minStepMs = opts.speed === "fast" ? 68 : 82;
   const currentStepMs = () => Math.max(minStepMs, baseStepMs - score * 0.22);
+
+  // Preload active patrol portraits so state transitions swap instantaneously
+  Object.values(activeArt).forEach((src) => {
+    const pre = new Image();
+    pre.src = src;
+  });
 
   // Game state
   let rafId = null;
@@ -477,7 +484,7 @@ export function renderSolo(container, rawOpts, onExit) {
   // Manager Patrol Status Strip (visible on BOTH tabs!)
   const mgrBar = el("div", null, "mgr-strip away");
   const mgrLeft = el("div", null, "mgr-strip-left");
-  const mgrAvatar = imgEl(MGR_ART.away, "Manager status", "mgr-avatar");
+  const mgrAvatar = imgEl(activeArt.away, "Manager status", "mgr-avatar");
   const mgrStatusCol = el("div", null, "mgr-strip-text");
   const mgrHeading = el("strong", "Manager: Away");
   const mgrSub = el("span", mgrLine);
@@ -527,7 +534,7 @@ export function renderSolo(container, rawOpts, onExit) {
   // Game Over Overlay inside canvasWrap
   const overlay = el("div", null, "mgr-overlay");
   overlay.hidden = true;
-  const ovImg = imgEl(MGR_ART.watching, "Manager watching", "mgr-ov-img");
+  const ovImg = imgEl(activeArt.watching, "Manager watching", "mgr-ov-img");
   const ovBadge = el("span", "", "phase-tag");
   const ovTitle = el("h2", "");
   const ovQuote = el("p", "", "mgr-quote");
@@ -567,10 +574,11 @@ export function renderSolo(container, rawOpts, onExit) {
   snakePane.append(controlsRow);
   root.append(snakePane);
 
-  // ===== View 2: Fake Work Disguise =====
+  // ===== View 2: Fake Work Disguise (locked to exact same size as Snake!) =====
   const workPane = el("div", null, "mgr-pane mgr-work-pane");
   workPane.hidden = true;
 
+  const workScreen = el("div", null, `mgr-work-screen is-${opts.disguise}`);
   const workToolbar = el("div", null, "work-toolbar");
   const formulaText = el("code", "=SUM(B2:C9)*1.08", "work-formula");
   const busyBadge = el("span", "Click or type to look busy", "work-busy");
@@ -579,8 +587,9 @@ export function renderSolo(container, rawOpts, onExit) {
     opts.disguise === "sheet" ? formulaText : busyBadge
   );
   if (opts.disguise === "sheet") workToolbar.append(busyBadge);
-  workPane.append(workToolbar);
+  workScreen.append(workToolbar);
 
+  const workScroll = el("div", null, "mgr-work-scroll");
   const sheetCells = [];
   const codeLines = [];
   const mailEls = [];
@@ -604,7 +613,7 @@ export function renderSolo(container, rawOpts, onExit) {
       tbody.append(tr);
     });
     table.append(thead, tbody);
-    workPane.append(table);
+    workScroll.append(table);
   } else if (opts.disguise === "code") {
     const codeBox = el("div", null, "work-code");
     CODE_SNIPPETS.forEach((line, idx) => {
@@ -614,7 +623,7 @@ export function renderSolo(container, rawOpts, onExit) {
       codeLines.push(row);
       codeBox.append(row);
     });
-    workPane.append(codeBox);
+    workScroll.append(codeBox);
   } else {
     const mailBox = el("div", null, "work-mail");
     mailBox.append(
@@ -629,12 +638,21 @@ export function renderSolo(container, rawOpts, onExit) {
       body.append(p);
     });
     mailBox.append(body);
-    workPane.append(mailBox);
+    workScroll.append(mailBox);
   }
 
-  const returnSnakeBtn = el("button", "Back to Snake.exe (Shift / Tab)", "btn ghost mgr-return-btn", () => switchTab("snake"));
+  workScreen.append(workScroll);
+  workPane.append(workScreen);
+
+  const workFooter = el("div", null, "mgr-work-footer");
+  const returnSnakeBtn = el("button", null, "mgr-return-btn", () => switchTab("snake"));
   returnSnakeBtn.type = "button";
-  workPane.append(returnSnakeBtn);
+  returnSnakeBtn.append(
+    el("strong", "BACK TO SNAKE.EXE"),
+    el("span", "Switch tab (Shift / Tab)")
+  );
+  workFooter.append(returnSnakeBtn);
+  workPane.append(workFooter);
   root.append(workPane);
 
   container.append(root);
@@ -677,7 +695,7 @@ export function renderSolo(container, rawOpts, onExit) {
 
     if (lastMgrArt !== mgrState) {
       lastMgrArt = mgrState;
-      mgrAvatar.src = MGR_ART[mgrState] || MGR_ART.away;
+      mgrAvatar.src = activeArt[mgrState] || activeArt.away;
     }
 
     if (mgrState === "away") {
@@ -726,7 +744,7 @@ export function renderSolo(container, rawOpts, onExit) {
     const ch = h / ROWS;
 
     // Subtle desk-monitor background
-    ctx2d.fillStyle = "#121011";
+    ctx2d.fillStyle = "#142232";
     ctx2d.fillRect(0, 0, w, h);
 
     // Subtle dotted grid
