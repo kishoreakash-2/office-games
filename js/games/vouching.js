@@ -1,6 +1,6 @@
 import { el, imgEl, optionChips, shuffle, pickRandom, storageGet, storageSet, formatClock, copyText } from "../utils.js";
 import { playSfx } from "../sound.js";
-import { getDailySeed, seededRandom, seededShuffle, todayKey, recordGamePlay, recordGameResult, recordDailyComplete, isDailyComplete } from "../stats.js";
+import { getDailySeed, seededRandom, seededShuffle, todayKey, recordGamePlay, recordGameResult } from "../stats.js";
 
 const VOUCHING_ART = "./assets/vouching_card.svg";
 const BEST_KEY = "fgVouchingBest";
@@ -81,7 +81,7 @@ export function renderOptions(opts, onChange) {
     optionChips(
       "Challenge",
       [
-        { value: "daily", label: isDailyComplete("vouching") ? "Daily Audit ✓" : "Daily Audit 🔥" },
+        { value: "daily", label: "Daily Audit" },
         { value: "random", label: "Practice Batch" }
       ],
       opts.mode || "daily",
@@ -374,7 +374,6 @@ export function renderSolo(container, rawOpts, onExit) {
     playSfx(result.pct >= 80 ? "win" : "turn");
     recordGamePlay("vouching");
     recordGameResult("vouching", { won: result.pct >= 80, score: result.score });
-    if (isDaily) recordDailyComplete("vouching");
     paint();
     window.scrollTo(0, 0);
   }

@@ -45,10 +45,7 @@ function defaultStats() {
     wins: 0,
     streak: 0,
     bestStreak: 0,
-    dailyStreak: 0,
-    lastDaily: "",
-    byGame: {}, // { [gameId]: { played: 0, wins: 0, best: 0 } }
-    dailyDone: {} // { "vouching:2026-12-30": true }
+    byGame: {} // { [gameId]: { played: 0, wins: 0, best: 0 } }
   };
 }
 
@@ -57,7 +54,7 @@ export function getStats() {
     const raw = storageGet(STATS_KEY, "");
     if (!raw) return defaultStats();
     const parsed = JSON.parse(raw);
-    return { ...defaultStats(), ...parsed, byGame: parsed?.byGame || {}, dailyDone: parsed?.dailyDone || {} };
+    return { ...defaultStats(), ...parsed, byGame: parsed?.byGame || {} };
   } catch {
     return defaultStats();
   }
@@ -94,27 +91,6 @@ export function recordGameResult(gameId, { won = false, score = null } = {}) {
   saveStats(st);
 }
 
-export function recordDailyComplete(gameId, day = todayKey()) {
-  const st = getStats();
-  const tag = `${gameId}:${day}`;
-  if (!st.dailyDone[tag]) {
-    st.dailyDone[tag] = true;
-    if (st.lastDaily !== day) {
-      const prev = new Date(day + "T00:00:00");
-      prev.setDate(prev.getDate() - 1);
-      const yKey = todayKey(prev);
-      st.dailyStreak = st.lastDaily === yKey ? (st.dailyStreak || 0) + 1 : 1;
-      st.lastDaily = day;
-    }
-    saveStats(st);
-  }
-}
-
-export function isDailyComplete(gameId, day = todayKey()) {
-  const st = getStats();
-  return Boolean(st.dailyDone[`${gameId}:${day}`]);
-}
-
 export const BADGE_DEFS = [
   { id: "first_room", title: "Party Host", desc: "Join or create a room", icon: "🎉", check: (_st, extras) => extras.rooms >= 1 },
   { id: "squad_reg", title: "Squad Regular", desc: "Join 5+ rooms", icon: "👑", check: (_st, extras) => extras.rooms >= 5 },
@@ -127,7 +103,6 @@ export const BADGE_DEFS = [
   { id: "ludo_win", title: "Ludo Champ", desc: "Win a Ludo race", icon: "🎲", check: (st) => (st.byGame.ludo?.wins || 0) >= 1 },
   { id: "uno_win", title: "UNO Flipper", desc: "Win a UNO Flip round", icon: "🔄", check: (st) => (st.byGame.unoflip?.wins || 0) >= 1 },
   { id: "citadels_win", title: "Crown Builder", desc: "Win Citadels", icon: "🏰", check: (st) => (st.byGame.citadels?.wins || 0) >= 1 },
-  { id: "daily_streak", title: "Daily Grinder", desc: "Complete a Daily Challenge", icon: "🔥", check: (st) => (st.dailyStreak || 0) >= 1 },
   { id: "streak_3", title: "On Fire", desc: "3-game win streak", icon: "⚡", check: (st) => (st.bestStreak || 0) >= 3 }
 ];
 

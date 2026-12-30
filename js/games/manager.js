@@ -1,6 +1,6 @@
 import { el, imgEl, optionChips, storageGet, storageSet, pickRandom } from "../utils.js";
 import { playSfx } from "../sound.js";
-import { getDailySeed, seededRandom, todayKey, recordGamePlay, recordGameResult, recordDailyComplete } from "../stats.js";
+import { getDailySeed, seededRandom, todayKey, recordGamePlay, recordGameResult } from "../stats.js";
 
 const MGR_ART = {
   away: "./assets/manager_away.jpg",
@@ -202,7 +202,7 @@ export function renderOptions(opts, onChange) {
       "Shift mode",
       [
         { value: "free", label: "Standard" },
-        { value: "daily", label: "Daily Shift 🔥" }
+        { value: "daily", label: "Daily Shift" }
       ],
       opts.shift || "free",
       (v) => onChange({ shift: v })
@@ -391,7 +391,6 @@ export function renderSolo(container, rawOpts, onExit) {
     }
     recordGamePlay("manager");
     recordGameResult("manager", { score });
-    if (isDaily && score >= 50) recordDailyComplete("manager");
     tab = "snake";
     applyTabUI();
     drawSnake();

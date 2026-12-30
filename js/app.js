@@ -24,8 +24,7 @@ import {
   getRecentRooms,
   addRecentRoom,
   recordGamePlay,
-  recordGameResult,
-  isDailyComplete
+  recordGameResult
 } from "./stats.js";
 import { createQrSvg } from "./qr.js";
 import { isBotId, makeBotId, pickBotName } from "./bots.js";
@@ -48,6 +47,7 @@ const BASE_TITLE = "Friends Games — Office Breaks & Party Rooms";
 // Icons for search bar & floating bottom pill nav
 const ICO_SEARCH = `<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>`;
 const ICO_CLOSE = `<path d="M18 6 6 18M6 6l12 12"/>`;
+const ICO_BACK = `<path d="M19 12H5"/><path d="m11 18-6-6 6-6"/>`;
 const ICO_GAMES = `<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>`;
 const ICO_CHAT = `<path d="M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.4 0-2.8-.34-4-.95L3 21l1.45-5.1A8.5 8.5 0 1 1 21 12Z"/>`;
 const ICO_ROOM = `<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/>`;
@@ -235,8 +235,64 @@ function ensureLoungeChatIfIdle() {
   }
 }
 
+let navHistory = [];
+let backFabEl = null;
+
+function initBackFab() {
+  if (backFabEl) return;
+  backFabEl = el("button", null, "back-fab");
+  backFabEl.id = "back-fab";
+  backFabEl.type = "button";
+  backFabEl.hidden = true;
+  backFabEl.setAttribute("aria-label", "Go back");
+  backFabEl.append(svgIcon(ICO_BACK, "back-fab-ico"), el("span", "Back", "back-fab-label"));
+  backFabEl.addEventListener("click", handleGlobalBack);
+  document.body.append(backFabEl);
+}
+
+function handleGlobalBack() {
+  playSfx("click");
+  if (qrOpen) {
+    qrOpen = false;
+    render();
+    return;
+  }
+  if (soloGameId) {
+    soloGameId = null;
+    cleanupActiveGame();
+    const appEl = $("app");
+    if (appEl) appEl.classList.remove("wide");
+    render();
+    window.scrollTo(0, 0);
+    return;
+  }
+  if (navTab === "games" && (searchQuery.trim() || activeFilter !== "all")) {
+    searchQuery = "";
+    activeFilter = "all";
+    render();
+    return;
+  }
+  const prev = navHistory.pop();
+  navTab = prev && prev !== navTab ? prev : "games";
+  msg = "";
+  render();
+  window.scrollTo(0, 0);
+}
+
+function updateBackFab({ show, mode = "with-nav" }) {
+  if (!backFabEl) return;
+  backFabEl.hidden = !show;
+  backFabEl.classList.toggle("is-with-nav", show && mode === "with-nav");
+  backFabEl.classList.toggle("is-beside-chat", show && mode === "beside-chat");
+  backFabEl.classList.toggle("is-corner", show && mode === "corner");
+}
+
 function switchNavTab(tab) {
   playSfx("click");
+  if (tab !== navTab) {
+    navHistory.push(navTab);
+    if (navHistory.length > 10) navHistory.shift();
+  }
   navTab = tab;
   msg = "";
   render();
@@ -254,6 +310,10 @@ function openGameInRoom(gameId) {
     render();
     window.scrollTo(0, 0);
     return;
+  }
+  if (navTab !== "room") {
+    navHistory.push(navTab);
+    if (navHistory.length > 10) navHistory.shift();
   }
   navTab = "room";
   render();
@@ -810,8 +870,7 @@ function buildGamesFeed(slot) {
     );
     if (m.supportsBots) topLine.append(el("span", "Bots", "fg-badge bots"));
     if ((GAME_CATS[m.id] || []).includes("daily")) {
-      const done = isDailyComplete(m.id);
-      topLine.append(el("span", done ? "Daily ✓" : "Daily", "fg-badge daily" + (done ? " done" : "")));
+      topLine.append(el("span", "Daily", "fg-badge daily"));
     }
     body.append(
       topLine,
@@ -858,16 +917,21 @@ function renderGamesView(app) {
   const feedSlot = el("div", null, "games-feed-slot");
   feedSlot.id = "games-feed-slot";
 
+  const syncBack = () => {
+    updateBackFab({ show: Boolean(searchQuery.trim()) || activeFilter !== "all", mode: "with-nav" });
+  };
   searchInput.addEventListener("input", () => {
     searchQuery = searchInput.value;
     clearBtn.hidden = !searchQuery;
     buildGamesFeed(feedSlot);
+    syncBack();
   });
   clearBtn.addEventListener("click", () => {
     searchQuery = "";
     searchInput.value = "";
     clearBtn.hidden = true;
     buildGamesFeed(feedSlot);
+    syncBack();
     searchInput.focus();
   });
 
@@ -880,6 +944,7 @@ function renderGamesView(app) {
       activeFilter = fc.id;
       syncFilterChips();
       buildGamesFeed(feedSlot);
+      syncBack();
     });
     chip.type = "button";
     chip.dataset.filter = fc.id;
@@ -1157,8 +1222,8 @@ function renderProfileView(app) {
   const statsGrid = el("div", null, "profile-stats");
   [
     { val: String(roomsCount), label: "Rooms" },
+    { val: String(stats.gamesPlayed || 0), label: "Played" },
     { val: String(stats.wins || 0), label: "Wins" },
-    { val: `${stats.dailyStreak || 0}🔥`, label: "Daily" },
     { val: snakeBest ? String(snakeBest) : "—", label: "Snake" },
     { val: vouchBest ? String(vouchBest) : "—", label: "Audit" },
     { val: String(stats.bestStreak || 0), label: "Streak" }
@@ -1319,7 +1384,7 @@ function renderProfileView(app) {
         : g.meta.id === "vouching"
           ? `Best: ${vouchBest}`
           : g.meta.id === "wordle"
-            ? (isDailyComplete("wordle") ? "Daily ✓" : "Daily ready")
+            ? `Best: ${stats.byGame?.wordle?.best || "—"}`
             : `Best: ${stats.byGame?.memory?.best || "—"}`;
     btn.append(el("strong", g.meta.name), el("span", sub));
     soloGrid.append(btn);
@@ -1747,6 +1812,7 @@ function render() {
   if (soloGameId) {
     setChatFabAllowed(false);
     updateBottomNav({ show: false });
+    updateBackFab({ show: true, mode: "corner" });
     const game = getGame(soloGameId);
     if (activeGameModule && activeGameModule !== game) cleanupActiveGame();
     activeGameModule = game;
@@ -1768,6 +1834,7 @@ function render() {
   if (!isConfigured || initError) {
     setChatFabAllowed(false);
     updateBottomNav({ show: false });
+    updateBackFab({ show: false });
     app.append(
       renderBrand(false),
       el(
@@ -1786,6 +1853,7 @@ function render() {
   if (inActiveMatch && navTab === "room") {
     setChatFabAllowed(true);
     updateBottomNav({ show: false });
+    updateBackFab({ show: true, mode: "beside-chat" });
     renderRoom(app);
     return;
   }
@@ -1805,6 +1873,8 @@ function render() {
     renderRoomSetupView(app);
   }
   updateBottomNav({ show: true });
+  const canGoBack = navTab !== "games" || qrOpen || Boolean(searchQuery.trim()) || activeFilter !== "all";
+  updateBackFab({ show: canGoBack, mode: "with-nav" });
 }
 
 // Register PWA Service Worker & install prompt listener
@@ -1827,6 +1897,7 @@ applyTheme(themeMode);
 initBurstLayer($("burst-root"));
 initChat($("chat-root"));
 initBottomNav($("nav-root"));
+initBackFab();
 setUnreadListener((count) => {
   chatUnread = count;
   updateBottomNav({ show: !navRootEl.hidden });

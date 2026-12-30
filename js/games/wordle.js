@@ -1,6 +1,6 @@
 import { el, optionChips, copyText } from "../utils.js";
 import { playSfx } from "../sound.js";
-import { getDailySeed, seededRandom, todayKey, recordGamePlay, recordGameResult, recordDailyComplete, isDailyComplete } from "../stats.js";
+import { getDailySeed, seededRandom, todayKey, recordGamePlay, recordGameResult } from "../stats.js";
 
 const WORDLE_ART = "./assets/wordle_card.svg";
 
@@ -59,7 +59,7 @@ export function renderOptions(opts, onChange) {
     optionChips(
       "Mode",
       [
-        { value: "daily", label: isDailyComplete("wordle") ? "Daily Word ✓" : "Daily Word 🔥" },
+        { value: "daily", label: "Word of the Day" },
         { value: "practice", label: "Endless Practice" }
       ],
       opts.mode || "daily",
@@ -136,13 +136,11 @@ export function renderSolo(container, rawOpts, onExit) {
       playSfx("win");
       recordGamePlay("wordle");
       recordGameResult("wordle", { won: true, score: (7 - guesses.length) * 100 });
-      if (mode === "daily") recordDailyComplete("wordle");
     } else if (guesses.length >= 6) {
       status = "lost";
       playSfx("lose");
       recordGamePlay("wordle");
       recordGameResult("wordle", { won: false });
-      if (mode === "daily") recordDailyComplete("wordle");
     } else {
       playSfx("card");
     }
