@@ -1,24 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260">
   <rect width="400" height="260" fill="#F2E7D3"/>
-  <circle cx="344" cy="48" r="34" fill="#E9F4EE"/>
-  <circle cx="52" cy="212" r="38" fill="#EBCBB0" opacity="0.7"/>
-  <!-- 3x2 Spy Word Cards -->
-  <g stroke="#223E5B" stroke-width="4">
-    <rect x="66" y="48" width="84" height="58" rx="12" fill="#F69176"/>
-    <rect x="160" y="48" width="84" height="58" rx="12" fill="#FCF8F3"/>
-    <rect x="254" y="48" width="84" height="58" rx="12" fill="#223E5B"/>
-    <rect x="66" y="120" width="84" height="58" rx="12" fill="#FCF8F3"/>
-    <rect x="160" y="120" width="84" height="58" rx="12" fill="#223E5B"/>
-    <rect x="254" y="120" width="84" height="58" rx="12" fill="#F69176"/>
+  <circle cx="348" cy="52" r="34" fill="#E9F4EE"/>
+  <circle cx="52" cy="212" r="38" fill="#EBCBB0" opacity="0.72"/>
+  <!-- 3 Crew word cards -->
+  <g stroke="#223E5B" stroke-width="4.5">
+    <rect x="44" y="64" width="76" height="98" rx="16" fill="#FCF8F3"/>
+    <rect x="128" y="54" width="76" height="98" rx="16" fill="#E9F4EE"/>
+    <rect x="212" y="64" width="76" height="98" rx="16" fill="#FCF8F3"/>
+    <!-- Sneaky Imposter card -->
+    <rect x="282" y="48" width="80" height="108" rx="16" fill="#F69176" transform="rotate(6 322 102)"/>
   </g>
-  <rect x="82" y="72" width="52" height="10" rx="5" fill="#FCF8F3"/>
-  <rect x="176" y="72" width="52" height="10" rx="5" fill="#223E5B" opacity="0.25"/>
-  <rect x="270" y="72" width="52" height="10" rx="5" fill="#FCF8F3" opacity="0.8"/>
-  <rect x="82" y="144" width="52" height="10" rx="5" fill="#223E5B" opacity="0.25"/>
-  <rect x="176" y="144" width="52" height="10" rx="5" fill="#E9F4EE" opacity="0.85"/>
-  <rect x="270" y="144" width="52" height="10" rx="5" fill="#FCF8F3"/>
-  <!-- Magnifier badge -->
-  <circle cx="202" cy="196" r="24" fill="#E9F4EE" stroke="#223E5B" stroke-width="5"/>
-  <circle cx="199" cy="193" r="9" fill="none" stroke="#223E5B" stroke-width="4"/>
-  <path d="M206 200l9 9" stroke="#223E5B" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- Word lines on crew cards -->
+  <rect x="60" y="92" width="44" height="9" rx="4.5" fill="#223E5B"/>
+  <rect x="66" y="112" width="32" height="7" rx="3.5" fill="#223E5B" opacity="0.35"/>
+  <rect x="144" y="82" width="44" height="9" rx="4.5" fill="#2D9E72"/>
+  <rect x="150" y="102" width="32" height="7" rx="3.5" fill="#2D9E72" opacity="0.4"/>
+  <rect x="228" y="92" width="44" height="9" rx="4.5" fill="#223E5B"/>
+  <rect x="234" y="112" width="32" height="7" rx="3.5" fill="#223E5B" opacity="0.35"/>
+  <!-- Question mark on Imposter card -->
+  <text x="322" y="118" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="50" fill="#FCF8F3" text-anchor="middle" transform="rotate(6 322 102)">?</text>
+  <!-- Cute Magnifier + spy badge at bottom -->
+  <circle cx="196" cy="196" r="30" fill="#223E5B" stroke="#FCF8F3" stroke-width="5"/>
+  <circle cx="192" cy="192" r="11" fill="none" stroke="#F69176" stroke-width="4.5"/>
+  <path d="M201 201l11 11" stroke="#FCF8F3" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="316" cy="198" r="14" fill="#FCF8F3" stroke="#223E5B" stroke-width="4"/>
+  <text x="316" y="204" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="18" fill="#D95944" text-anchor="middle">!</text>
 </svg>

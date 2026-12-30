@@ -6636,3 +6636,181 @@ html[data-theme="dark"] .back-fab {
 html[data-theme="dark"] .back-fab:hover {
   background: rgba(35, 55, 76, 0.98);
 }
+
+/* ===== Imposter Game ===== */
+.imp-root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.imp-top-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.imp-cat-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--surface-mint);
+  color: var(--navy);
+  border: 1px solid var(--line);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.imp-role-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 20px 16px;
+  border-radius: 18px;
+  border: 2px solid var(--line-strong);
+  text-align: center;
+  cursor: pointer;
+  font: inherit;
+  transition: transform 0.14s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.imp-role-card:hover { transform: translateY(-1px); }
+.imp-role-card.is-hidden { background: #223E5B; color: #FCF8F3; border-color: #223E5B; }
+.imp-role-card.is-hidden .note { color: rgba(252, 248, 243, 0.82); }
+.imp-role-card.is-crew { background: var(--surface-mint); color: #1B4E3B; border-color: #2D9E72; }
+.imp-role-card.is-imp { background: linear-gradient(145deg, #D95944, #F69176); color: #FFFFFF; border-color: #C34A36; }
+
+.imp-role-kicker {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.imp-role-big {
+  font-size: 1.7rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.imp-role-sub {
+  font-size: 0.82rem;
+  font-weight: 600;
+  opacity: 0.92;
+}
+
+.imp-clue-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.imp-input-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.imp-input-row .input { flex: 1; }
+
+.imp-wait-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  padding: 14px;
+}
+
+.imp-clue-board {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.imp-clue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.imp-clue-row {
+  display: grid;
+  grid-template-columns: 26px minmax(72px, auto) 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-elev);
+}
+
+.imp-clue-row.is-me {
+  border-color: var(--coral);
+  background: var(--surface-peach);
+}
+
+.imp-clue-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--navy);
+  color: #FCF8F3;
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
+.imp-clue-name { font-size: 0.86rem; color: var(--text); }
+.imp-clue-word { font-size: 0.94rem; font-weight: 800; color: var(--navy); text-align: right; }
+
+.imp-vote-card { display: flex; flex-direction: column; gap: 10px; }
+.imp-vote-list { display: flex; flex-direction: column; gap: 7px; }
+.imp-vote-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface-elev);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.imp-vote-btn.on { border-color: var(--coral); background: var(--surface-peach); }
+.imp-vote-btn:disabled { opacity: 0.65; cursor: default; }
+.imp-vote-name { font-weight: 800; }
+.imp-host-acts { margin-top: 6px; }
+
+.imp-guess-form { margin-top: 6px; }
+.imp-reveal-word-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 12px 20px;
+  border-radius: 14px;
+  background: var(--surface-mint);
+  border: 1px solid var(--line);
+  margin: 4px 0;
+}
+.imp-imp-line { font-weight: 800; color: #C34A36; margin: 2px 0; }
+.imp-log { margin: 0; font-weight: 600; }
+
+html[data-theme="dark"] .imp-cat-pill,
+html[data-theme="dark"] .imp-clue-word,
+html[data-theme="dark"] .imp-reveal-word-box {
+  color: #FCF8F3;
+}
+html[data-theme="dark"] .imp-role-card.is-crew { background: #1D3A34; color: #9CE7C9; border-color: #3D9B76; }
+html[data-theme="dark"] .imp-clue-row.is-me,
+html[data-theme="dark"] .imp-vote-btn.on { background: #3B2D26; }
+html[data-theme="dark"] .imp-imp-line { color: #FFB4A5; }
+html[data-theme="dark"] .imp-role-card.is-hidden .note { color: rgba(252, 248, 243, 0.78); }

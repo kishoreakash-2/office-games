@@ -1,7 +1,7 @@
 {
   "name": "Friends Games — Office Breaks & Party Rooms",
   "short_name": "Friends Games",
-  "description": "Play Mafia, Raja Rani, UNO Flip, Bluff, Ludo, Citadels, Draw & Guess, Spy Words, Escape the Manager, Vouching, Office Wordle, and Memory Match.",
+  "description": "Play Mafia, Raja Rani, UNO Flip, Bluff, Ludo, Citadels, Draw & Guess, Imposter, Escape the Manager, Vouching, Office Wordle, and Memory Match.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
