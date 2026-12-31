@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260">
+  <!-- Sunset Coastal Sky -->
+  <rect width="400" height="260" fill="#F2E7D3"/>
+  <circle cx="200" cy="112" r="56" fill="#F69176" opacity="0.9"/>
+  <circle cx="200" cy="112" r="40" fill="#FAD0B8" opacity="0.8"/>
+  <!-- Soft coastal hills -->
+  <path d="M0 128 Q90 88 180 124 T400 120 V150 H0Z" fill="#E9F4EE"/>
+  <path d="M0 132 Q115 102 220 132 T400 128 V152 H0Z" fill="#CBE6D8"/>
+  <!-- Winding Highway -->
+  <polygon points="168,128 232,128 386,260 14,260" fill="#223E5B"/>
+  <!-- Curbs -->
+  <polygon points="168,128 175,128 36,260 14,260" fill="#F69176"/>
+  <polygon points="225,128 232,128 386,260 364,260" fill="#F69176"/>
+  <!-- Dashed center lane -->
+  <polygon points="198,136 202,136 206,158 194,158" fill="#FCF8F3"/>
+  <polygon points="195,172 205,172 211,202 189,202" fill="#FCF8F3"/>
+  <polygon points="191,218 209,218 218,256 182,256" fill="#FCF8F3"/>
+  <!-- Left Coral Bike (leaning in) -->
+  <g transform="translate(132 186) rotate(8)">
+    <rect x="-10" y="10" width="20" height="36" rx="10" fill="#132333"/>
+    <ellipse cx="0" cy="10" rx="18" ry="15" fill="#F69176" stroke="#223E5B" stroke-width="4"/>
+    <rect x="-24" y="-6" width="48" height="8" rx="4" fill="#FCF8F3" stroke="#223E5B" stroke-width="3"/>
+    <circle cx="0" cy="-14" r="14" fill="#FCF8F3" stroke="#223E5B" stroke-width="4"/>
+    <path d="M-9 -16 h18 a4 4 0 0 1 0 7 h-18 a4 4 0 0 1 0 -7z" fill="#223E5B"/>
+  </g>
+  <!-- Right Mint Bike -->
+  <g transform="translate(262 178) rotate(-8)">
+    <rect x="-10" y="10" width="20" height="36" rx="10" fill="#132333"/>
+    <ellipse cx="0" cy="10" rx="18" ry="15" fill="#2D9E72" stroke="#223E5B" stroke-width="4"/>
+    <rect x="-24" y="-6" width="48" height="8" rx="4" fill="#FCF8F3" stroke="#223E5B" stroke-width="3"/>
+    <circle cx="0" cy="-14" r="14" fill="#F2C066" stroke="#223E5B" stroke-width="4"/>
+    <path d="M-9 -16 h18 a4 4 0 0 1 0 7 h-18 a4 4 0 0 1 0 -7z" fill="#223E5B"/>
+  </g>
+  <!-- Impact Starburst between bikes -->
+  <polygon points="198,154 205,168 220,164 210,176 222,188 205,184 198,198 191,184 174,188 186,176 176,164 191,168" fill="#F2C066" stroke="#223E5B" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Speed lines -->
+  <line x1="42" y1="68" x2="92" y2="68" stroke="#223E5B" stroke-width="4" stroke-linecap="round" opacity="0.25"/>
+  <line x1="306" y1="54" x2="362" y2="54" stroke="#223E5B" stroke-width="4" stroke-linecap="round" opacity="0.25"/>
+  <line x1="28" y1="90" x2="72" y2="90" stroke="#F69176" stroke-width="4" stroke-linecap="round" opacity="0.5"/>
+  <line x1="324" y1="78" x2="368" y2="78" stroke="#F69176" stroke-width="4" stroke-linecap="round" opacity="0.5"/>
+</svg>

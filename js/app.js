@@ -82,6 +82,7 @@ const GAME_CATS = {
   bluff: ["multi", "cards", "bots"],
   ludo: ["multi", "party", "bots"],
   citadels: ["multi", "cards", "bots"],
+  roadrash: ["multi", "solo", "party", "bots"],
   manager: ["solo"],
   vouching: ["solo"],
   wordle: ["solo"],
@@ -520,7 +521,12 @@ async function createRoom({ withBots = false } = {}) {
       [my]: { name, alive: true, joinedAt: Date.now() }
     };
     if (withBots && game.meta.supportsBots) {
-      const targetCount = Math.min(game.meta.maxPlayers, Math.max(game.meta.minPlayers, game.meta.id === "citadels" ? 4 : 3));
+      const customTarget = Number(options.racers || 0);
+      const fallbackTarget = game.meta.id === "citadels" ? 4 : 3;
+      const targetCount = Math.min(
+        game.meta.maxPlayers,
+        Math.max(game.meta.minPlayers, customTarget > 0 ? customTarget : fallbackTarget)
+      );
       const existingIds = [my];
       const existingNames = [name];
       while (existingIds.length < targetCount) {
@@ -1786,6 +1792,14 @@ function render() {
     const expectedKey = `${code}-${room.dg?.matchId || 0}-${room.dg?.round || 1}-${room.dg?.drawer || ""}`;
     if (existing && existing.dataset.key === expectedKey) {
       getGame("drawguess").render(existing.parentElement, makeCtx());
+      return;
+    }
+  }
+  if (room && room.game === "roadrash" && room.phase === "race" && navTab === "room") {
+    const existing = document.getElementById("rr-play-root");
+    const expectedKey = `${code}-${room.rr?.matchId || 0}`;
+    if (existing && existing.dataset.key === expectedKey) {
+      getGame("roadrash").render(existing.parentElement, makeCtx());
       return;
     }
   }

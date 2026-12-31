@@ -4,9 +4,9 @@ Real-time multiplayer party games hub plus solo office breaks — built with van
 
 **Play live:** https://kishoreakash-2.github.io/office-games/
 
-## Games Included (14)
+## Games Included (15)
 
-### Multiplayer
+### Multiplayer & Hybrid
 - **Mafia** (4–15 players) — Classic night/day hidden deduction with optional role reveal and Doctor self-protect.
 - **Raja Rani** (4–10 players) — Traditional Tamil chit game (*Raja, Rani, Police, Thirudan* + court roles) with fold-to-hide secret chits.
 - **Name Place Animal Thing** (2–15 players) — A–Z word race with live sync, `STOP!` countdown, auto-scoring, host veto, and custom theme packs.
@@ -17,6 +17,7 @@ Real-time multiplayer party games hub plus solo office breaks — built with van
 - **Bluff** (2–12 players, *AI bots*) — 1–3 decks starting with **7♠**; drop face-down claims or call **BLUFF!**.
 - **Ludo** (2–4 players, *AI bots*) — 15×15 SVG board race with safe star zones, captures, triple-6 forfeit, and Quick 2-token mode.
 - **Citadels Revised** (2–7 players, *AI bots*) — Hidden role-drafting & city-building with Classic (1–8) and Revised Edition characters.
+- **Road Rash** (1–5 players, *AI bots*) — Pseudo-3D highway bike combat racer with traffic dodging, Nitro boost, oil slicks, boost pads, and left/right punch/kick takedowns across 3 tracks!
 
 ### Solo Breaks
 - **Escape the Manager** — Infinity wrap-around Snake with fake Spreadsheet, Code Editor, and Email disguises, female portraits for *Micromanager*, snake skins, coffee power-ups, and per-mode high scores.
