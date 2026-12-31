@@ -82,9 +82,9 @@ const GAME_CATS = {
   bluff: ["multi", "cards", "bots"],
   ludo: ["multi", "party", "bots"],
   citadels: ["multi", "cards", "bots"],
-  manager: ["solo", "daily"],
-  vouching: ["solo", "daily"],
-  wordle: ["solo", "daily"],
+  manager: ["solo"],
+  vouching: ["solo"],
+  wordle: ["solo"],
   memory: ["solo"]
 };
 
@@ -92,7 +92,6 @@ const FILTER_CHIPS = [
   { id: "all", label: "All" },
   { id: "multi", label: "Multiplayer" },
   { id: "solo", label: "Solo" },
-  { id: "daily", label: "Daily" },
   { id: "bots", label: "vs Bots" },
   { id: "cards", label: "Cards" },
   { id: "party", label: "Party" }
@@ -834,15 +833,18 @@ function buildGamesFeed(slot) {
     slot.append(hero);
   }
 
+  const featuredId = !isFiltering ? (getGame(selectedGameId) || GAMES[0]).meta.id : null;
+  const feedItems = featuredId ? list.filter((g) => g.meta.id !== featuredId) : list;
+
   const listHead = el("div", null, "section-row");
   listHead.append(
-    el("h2", isFiltering ? "Search results" : "All games", "section-head"),
-    el("span", `${list.length} ${list.length === 1 ? "game" : "games"}`, "section-meta")
+    el("h2", isFiltering ? "Search results" : "More games", "section-head"),
+    el("span", `${feedItems.length} ${feedItems.length === 1 ? "game" : "games"}`, "section-meta")
   );
   slot.append(listHead);
 
   const stack = el("div", null, "feed-stack");
-  list.forEach((game) => {
+  feedItems.forEach((game) => {
     const m = game.meta;
     const row = el("button", null, "feed-game-card" + (m.id === selectedGameId ? " is-selected" : ""), () => {
       selectedGameId = m.id;
@@ -864,14 +866,12 @@ function buildGamesFeed(slot) {
 
     const body = el("div", null, "fg-body");
     const topLine = el("div", null, "fg-top-line");
-    topLine.append(
-      el("strong", m.name, "fg-title"),
+    const badgesWrap = el("div", null, "fg-badges");
+    badgesWrap.append(
       el("span", m.solo ? "Solo" : `${m.minPlayers}–${m.maxPlayers}p`, "fg-badge" + (m.solo ? " solo" : ""))
     );
-    if (m.supportsBots) topLine.append(el("span", "Bots", "fg-badge bots"));
-    if ((GAME_CATS[m.id] || []).includes("daily")) {
-      topLine.append(el("span", "Daily", "fg-badge daily"));
-    }
+    if (m.supportsBots) badgesWrap.append(el("span", "Bots", "fg-badge bots"));
+    topLine.append(el("strong", m.name, "fg-title"), badgesWrap);
     body.append(
       topLine,
       el("span", m.tag, "fg-tag"),
@@ -963,7 +963,7 @@ function renderChatTabView(app) {
   const wrap = el("section", null, "chat-tab-shell");
   if (!code) ensureLoungeChatIfIdle();
   const topHint = el("div", null, "chat-tab-bar");
-  const label = code ? `Connected to Room ${code}` : "Global Squad Lounge";
+  const label = code ? `Room ${code}` : "Squad Lounge";
   topHint.append(el("strong", label, "chat-tab-label"));
   const goRoom = el("button", code ? "Back to Lobby" : "Create / Join Room", "tb-btn", () => switchNavTab("room"));
   goRoom.type = "button";
@@ -1080,15 +1080,21 @@ function renderRoomSetupView(app) {
     return;
   }
 
+  // Only show multiplayer games inside Room Creation
+  if (getGame(selectedGameId).meta.solo) {
+    selectedGameId = DEFAULT_GAME_ID;
+  }
+
   const stripLabel = el("div", null, "section-row");
   stripLabel.append(
     el("h2", "Pick a game", "section-head"),
-    el("span", `${GAMES.length} games`, "section-meta")
+    el("span", `${MULTIPLAYER_GAMES.length} multiplayer`, "section-meta")
   );
   app.append(stripLabel);
 
   const chipStrip = el("div", null, "room-game-strip");
-  GAMES.forEach((g) => {
+  let activeChipEl = null;
+  MULTIPLAYER_GAMES.forEach((g) => {
     const m = g.meta;
     const isSel = m.id === selectedGameId;
     const btn = el("button", null, "rg-chip" + (isSel ? " on" : ""), () => {
@@ -1105,9 +1111,13 @@ function renderRoomSetupView(app) {
       btn.append(thumb);
     }
     btn.append(el("span", m.name, "rg-chip-name"));
+    if (isSel) activeChipEl = btn;
     chipStrip.append(btn);
   });
   app.append(chipStrip);
+  if (activeChipEl) {
+    requestAnimationFrame(() => activeChipEl.scrollIntoView({ inline: "center", block: "nearest" }));
+  }
 
   const activeGame = getGame(selectedGameId);
   const isSolo = Boolean(activeGame.meta.solo);
@@ -1214,7 +1224,7 @@ function renderProfileView(app) {
   const idCol = el("div", null, "profile-id-col");
   idCol.append(
     el("h2", displayName, "profile-name"),
-    el("span", `Player · #${String(my).slice(0, 4).toUpperCase()} · ${unlockedCount}/${badges.length} badges`, "profile-handle")
+    el("span", `#${String(my).slice(0, 4).toUpperCase()} · ${unlockedCount}/${badges.length} badges`, "profile-handle")
   );
   head.append(av, idCol);
   card.append(head);
@@ -1224,8 +1234,8 @@ function renderProfileView(app) {
     { val: String(roomsCount), label: "Rooms" },
     { val: String(stats.gamesPlayed || 0), label: "Played" },
     { val: String(stats.wins || 0), label: "Wins" },
-    { val: snakeBest ? String(snakeBest) : "—", label: "Snake" },
-    { val: vouchBest ? String(vouchBest) : "—", label: "Audit" },
+    { val: String(snakeBest), label: "Snake" },
+    { val: String(vouchBest), label: "Audit" },
     { val: String(stats.bestStreak || 0), label: "Streak" }
   ].forEach((s) => {
     const cell = el("div", null, "pstat-cell");
@@ -1271,12 +1281,12 @@ function renderProfileView(app) {
   card.append(swLabel, swRow);
   app.append(card);
 
-  // Preferences: Appearance + Sound + Haptics
+  // Preferences: Theme + Sound + Haptics
   const prefsCard = el("section", null, "surface profile-prefs-card");
   prefsCard.append(el("span", "Preferences", "setup-kicker"));
 
   const themeRow = el("div", null, "pref-row");
-  themeRow.append(el("strong", themeMode === "dark" ? "Dark Mode" : "Light Mode", "pref-label"));
+  themeRow.append(el("strong", "Theme", "pref-label"));
   const themeToggle = el("div", null, "theme-toggle");
   themeToggle.setAttribute("role", "group");
   themeToggle.setAttribute("aria-label", "Theme mode");
@@ -1311,7 +1321,7 @@ function renderProfileView(app) {
 
   const hapOn = isHapticsEnabled();
   const hapRow = el("div", null, "pref-row");
-  hapRow.append(el("strong", "Haptics (Vibrate)", "pref-label"));
+  hapRow.append(el("strong", "Haptics", "pref-label"));
   const hapBtn = el("button", hapOn ? "On" : "Off", "theme-opt pref-pill" + (hapOn ? " on" : ""), () => {
     setHapticsEnabled(!hapOn);
     render();
@@ -1368,30 +1378,7 @@ function renderProfileView(app) {
     app.append(activeCard);
   }
 
-  const soloCard = el("section", null, "surface profile-quick");
-  soloCard.append(el("span", "Quick solo breaks", "setup-kicker"));
-  const soloGrid = el("div", null, "profile-solo-grid");
-  GAMES.filter((g) => g.meta.solo).forEach((g) => {
-    const btn = el("button", null, "profile-solo-btn", () => {
-      soloGameId = g.meta.id;
-      render();
-      window.scrollTo(0, 0);
-    });
-    btn.type = "button";
-    const sub =
-      g.meta.id === "manager"
-        ? `Best: ${snakeBest}`
-        : g.meta.id === "vouching"
-          ? `Best: ${vouchBest}`
-          : g.meta.id === "wordle"
-            ? `Best: ${stats.byGame?.wordle?.best || "—"}`
-            : `Best: ${stats.byGame?.memory?.best || "—"}`;
-    btn.append(el("strong", g.meta.name), el("span", sub));
-    soloGrid.append(btn);
-  });
-  soloCard.append(soloGrid);
-  app.append(soloCard);
-  app.append(el("footer", "Friends Games · Real-time rooms, AI bots & live chat", "site-footer"));
+  app.append(el("footer", "Friends Games · Real-time rooms & live chat", "site-footer"));
 }
 
 /* ===== Room Lobby & Gameplay ===== */
@@ -1829,6 +1816,7 @@ function render() {
   }
 
   app.classList.remove("wide");
+  app.classList.toggle("games-wide", navTab === "games");
   document.body.className = "";
 
   if (!isConfigured || initError) {

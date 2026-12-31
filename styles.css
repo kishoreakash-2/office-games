@@ -418,7 +418,9 @@ h2 {
 
 /* Setup Card & Options */
 .setup-card {
-  border-top: 4px solid var(--coral);
+  border-top: 1px solid var(--line);
+  box-shadow: inset 0 4px 0 var(--coral), var(--shadow-sm);
+  overflow: hidden;
 }
 
 .setup-head {
@@ -3640,10 +3642,10 @@ body.uf-dark .uf-card.clickable.playable {
 }
 
 @media (min-width: 1040px) {
-  body:has(.chat-drawer:not([hidden])) {
+  body:has(.chat-drawer:not(.embedded):not([hidden])) {
     padding-right: 396px;
   }
-  body:has(.chat-drawer:not([hidden])) .chat-backdrop {
+  body:has(.chat-drawer:not(.embedded):not([hidden])) .chat-backdrop {
     display: none;
   }
 }
@@ -6348,24 +6350,31 @@ button.ct-card:hover:not(:disabled) {
   font-size: 0.84rem;
 }
 
-/* Profile Preferences & Badges */
-.profile-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+/* Remove dead Spy Words CSS & duplicate profile-stats; polish layout spacing */
+.chat-reply-bar[hidden],
+.chat-typing[hidden],
+.chat-note[hidden] {
+  display: none !important;
 }
 
+.chat-reactions {
+  padding-right: 18px;
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 20px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 20px), transparent 100%);
+}
+
+/* Profile Preferences & Badges */
 .profile-prefs-card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .pref-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
 }
 
 .pref-label {
@@ -6377,7 +6386,9 @@ button.ct-card:hover:not(:disabled) {
 .pref-pill {
   border: 1px solid var(--line);
   background: var(--surface-elev);
-  padding: 6px 13px;
+  padding: 7px 14px;
+  min-width: 88px;
+  justify-content: center;
 }
 
 .install-btn {
@@ -6392,7 +6403,7 @@ button.ct-card:hover:not(:disabled) {
 .badges-card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .badges-grid {
@@ -6404,22 +6415,22 @@ button.ct-card:hover:not(:disabled) {
 .badge-tile {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 10px;
+  gap: 3px;
+  padding: 10px 11px;
   border-radius: 12px;
   border: 1px solid var(--line);
   background: var(--surface-mint);
 }
 
 .badge-tile.locked {
-  opacity: 0.48;
-  filter: grayscale(0.85);
+  opacity: 0.72;
+  filter: grayscale(0.45);
   background: var(--surface-elev);
 }
 
-.badge-ico { font-size: 1.25rem; }
-.badge-name { font-size: 0.82rem; font-weight: 800; color: var(--text); }
-.badge-desc { font-size: 0.72rem; color: var(--muted); }
+.badge-ico { font-size: 1.2rem; line-height: 1.1; }
+.badge-name { font-size: 0.8rem; font-weight: 800; color: var(--text); }
+.badge-desc { font-size: 0.71rem; color: var(--muted); line-height: 1.28; }
 
 /* Draw & Guess */
 .dg-root { display: flex; flex-direction: column; gap: 10px; }
@@ -6457,41 +6468,6 @@ button.ct-card:hover:not(:disabled) {
   background: var(--surface); border: 1px solid var(--line); color: var(--text);
 }
 .dg-feed-item.ok { background: rgba(45, 158, 114, 0.16); color: #196B4B; font-weight: 700; }
-
-/* Spy Words */
-.sw-root { display: flex; flex-direction: column; gap: 10px; }
-.sw-scorebar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.sw-team-pill {
-  padding: 6px 12px; border-radius: 999px; font-weight: 800; font-size: 0.82rem; opacity: 0.72;
-}
-.sw-team-pill.coral { background: #F69176; color: #223E5B; }
-.sw-team-pill.navy { background: #223E5B; color: #FCF8F3; }
-.sw-team-pill.active { opacity: 1; box-shadow: 0 0 0 3px rgba(246, 145, 118, 0.35); }
-.sw-turn-badge { font-size: 0.78rem; font-weight: 800; color: var(--text); letter-spacing: 0.04em; }
-.sw-clue-banner {
-  text-align: center; padding: 8px 12px; border-radius: 12px;
-  background: var(--surface-peach); color: var(--navy); font-weight: 800;
-}
-.sw-clue-form { display: flex; gap: 8px; align-items: center; }
-.sw-clue-form .input { flex: 1; }
-.sw-count-sel { width: 64px; }
-.sw-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-.sw-card {
-  min-height: 58px; padding: 6px 4px; border-radius: 10px;
-  border: 1.5px solid var(--line-strong); background: var(--surface);
-  color: var(--text); font: inherit; font-size: 0.66rem; font-weight: 800;
-  letter-spacing: 0.03em; cursor: pointer; word-break: break-word;
-  transition: transform 0.12s ease;
-}
-.sw-card:hover:not(:disabled) { transform: translateY(-1px); }
-.sw-card.spymaster-hint { opacity: 0.92; border-style: dashed; }
-.sw-card.role-coral { background: #F69176; color: #223E5B; border-color: #D95944; }
-.sw-card.role-navy { background: #223E5B; color: #FCF8F3; border-color: #16293D; }
-.sw-card.role-neutral { background: #E9E2D4; color: #524B42; border-color: #C9BFA9; }
-.sw-card.role-assassin { background: #1B1E24; color: #FCF8F3; border-color: #D95944; }
-.sw-card.is-open { opacity: 0.62; text-decoration: line-through; }
-.sw-meta-row { display: flex; justify-content: center; gap: 8px; }
-.sw-roster { padding: 10px 12px; }
 
 /* Office Wordle */
 .wd-root { display: flex; flex-direction: column; gap: 12px; max-width: 460px; margin: 0 auto; width: 100%; }
@@ -6538,16 +6514,12 @@ html[data-theme="dark"] .chat-system-pill,
 html[data-theme="dark"] .turn-clock-pill,
 html[data-theme="dark"] .fg-badge.bots,
 html[data-theme="dark"] .recent-code,
-html[data-theme="dark"] .dg-word-clue,
-html[data-theme="dark"] .sw-clue-banner {
+html[data-theme="dark"] .dg-word-clue {
   color: #FCF8F3;
 }
 html[data-theme="dark"] .fg-badge.bots { background: rgba(137, 192, 240, 0.2); }
-html[data-theme="dark"] .fg-badge.daily { background: rgba(246, 145, 118, 0.24); color: #FFD1C4; }
-html[data-theme="dark"] .fg-badge.daily.done { background: rgba(110, 212, 172, 0.2); color: #9CE7C9; }
 html[data-theme="dark"] .turn-clock-pill { background: #1D3A34; }
 html[data-theme="dark"] .dg-feed-item.ok { color: #9CE7C9; }
-html[data-theme="dark"] .sw-clue-banner { background: #3B2D26; }
 html[data-theme="dark"] .spectator-banner { background: rgba(137, 192, 240, 0.16); color: #FCF8F3; }
 html[data-theme="dark"] .mem-card.open { background: #3B2D26; color: #FCF8F3; }
 html[data-theme="dark"] .mem-card.done { background: #1D3A34; color: #FCF8F3; }
@@ -6558,10 +6530,123 @@ html[data-theme="dark"] .chat-reply-quote { background: rgba(252, 248, 243, 0.1)
 html[data-theme="dark"] .turn-clock-pill.urgent { color: #FFB4A5; }
 html[data-theme="dark"] .kick-btn { color: #FFB4A5; }
 
+/* Global Clean Spacing & Responsive Polish */
+.app-shell.games-wide {
+  max-width: 860px;
+}
+
+body.has-pill-nav .app-shell {
+  padding-bottom: 138px;
+}
+
+.search-bar-wrap {
+  border-bottom: 1px solid rgba(34, 62, 91, 0.08);
+}
+
+html[data-theme="dark"] .search-bar-wrap {
+  border-bottom-color: rgba(252, 248, 243, 0.08);
+}
+
+.filter-row,
+.room-game-strip {
+  padding-right: 22px;
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 22px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 22px), transparent 100%);
+}
+
+.hero-game-img {
+  object-fit: contain;
+  max-height: 230px;
+  padding: 6px;
+}
+
+.fg-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.feed-game-card {
+  min-height: 98px;
+  height: 100%;
+}
+
+.chat-drawer.embedded {
+  height: max(420px, calc(100dvh - 198px));
+  max-height: 680px;
+}
+
+.avatar-swatches {
+  justify-content: space-between;
+  max-width: 340px;
+}
+
+.av-swatch {
+  border-color: rgba(34, 62, 91, 0.16);
+}
+
+html[data-theme="dark"] .av-swatch {
+  border-color: rgba(252, 248, 243, 0.28);
+}
+
+.badges-grid {
+  gap: 8px;
+}
+
+@media (max-width: 480px) {
+  .hero-cta-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .hero-cta,
+  .hero-cta-ghost {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+  }
+}
+
+@media (min-width: 560px) {
+  .profile-stats {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .badges-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  body.has-pill-nav .app-shell {
+    padding-bottom: 112px;
+  }
+}
+
+@media (min-width: 760px) {
+  .feed-stack {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .hero-game-card {
+    flex-direction: row;
+    align-items: stretch;
+  }
+  .hero-game-img {
+    width: 46%;
+    max-height: 240px;
+    aspect-ratio: auto;
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+  }
+  .hero-game-overlay {
+    flex: 1;
+    justify-content: center;
+    padding: 20px 24px;
+    gap: 10px;
+  }
+}
+
 @media (max-width: 440px) {
   .share-row-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .qr-btn { grid-column: span 2; }
-  .sw-card { min-height: 50px; font-size: 0.58rem; }
   .wd-row { grid-template-columns: repeat(5, 46px); }
   .wd-tile { width: 46px; height: 46px; font-size: 1.2rem; }
   .wd-key { min-width: 26px; padding: 0 4px; font-size: 0.72rem; }

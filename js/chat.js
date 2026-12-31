@@ -348,8 +348,8 @@ export function setChatFabAllowed(allowed) {
 function updateHeader() {
   if (!titleEl || !subEl || !noteEl || !inputEl) return;
   if (isLounge) {
-    titleEl.textContent = "Squad Live Chat";
-    subEl.textContent = "Global lounge";
+    titleEl.textContent = "Live Messages";
+    subEl.textContent = "Everyone online";
     inputEl.placeholder = "Say hi to the squad…";
   } else {
     titleEl.textContent = activeRoomCode ? `Room ${activeRoomCode} Chat` : "Room Chat";

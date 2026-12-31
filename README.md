@@ -1,53 +1,38 @@
 # Friends Games
 
-Real-time multiplayer party games hub plus solo office games — built with vanilla HTML, CSS, ES modules, Firebase Realtime Database, and a **live room chat drawer** (no build step required).
+Real-time multiplayer party games hub plus solo office breaks — built with vanilla HTML, CSS, native ES modules, and Firebase Realtime Database (zero build step).
 
 **Play live:** https://kishoreakash-2.github.io/office-games/
 
-## Games Included
+## Games Included (14)
 
-- **Mafia** (4–15 players) — Classic night/day hidden deduction with optional *Reveal role on vote-out* and *Doctor self-protect* settings, live partner picks, locked Detective inspection, and skip voting.
-- **Raja Rani** (4–10 players) — Classic Tamil chit game (*Raja, Rani, Police, Thirudan*, plus royal court roles for 5–10 players) with fold-to-hide secret chits, two-tap accusation confirmation, and multi-round scoring. (At 4 players, Rani stays hidden automatically so the Police always chooses between 2 suspects.)
-- **Name Place Animal Thing** (2–15 players) — Non-repeating A–Z word race with live debounced sync, `STOP!` countdown, automatic unique (10) / shared (5) / invalid (0) scoring, and host tap-to-veto.
-- **Dumb Charades — Kollywood Edition** (3–15 players) — 74 curated Tamil movie titles (*All Mix*, *80s–00s*, *2010s+*, *Comedy*), turn timers, skips, and rotating actors.
-- **UNO Flip** (2–10 players) — Full 112-card double-sided deck with **Light Side** (Red, Yellow, Green, Blue) and **Dark Side** (Pink, Teal, Orange, Purple), `FLIP` cards that flip every hand and the deck simultaneously, *Draw 5*, *Skip All*, *Wild Draw Color*, UNO call/catch (+2), and quick or 250/500-point matches.
-- **Bluff** (2–12 players) — Equal cards dealt from **1, 2, or 3 standard decks**, opening mandatory **7 of Spades (7♠)**. Drop face-down cards claiming rank & suit (e.g., *3 × 7 of Hearts*), pass, or challenge **BLUFF!** to flip the cards — liar (or wrong challenger) takes the whole table pile. Includes a final-card challenge check before winning.
-- **Ludo** (2–4 players) — Classic 15×15 board race in soft pastel Daisy Creative Co. colors with safe star squares, captures, triple-6 forfeit, bonus rolls, quick 2-token mode, and animated SVG die.
-- **Citadels Revised** (2–7 players) — Authentic hidden role-drafting & city-building game with **Classic (1–8)** and **Revised** (*Tax Collector, Wizard, Patrician, Navigator*) character sets, 65-card district deck with working Unique powers, 7/8-district city goal, and full end-game scoring breakdown.
-- **Escape the Manager** (Solo · 1 player) — Play infinity wrap-around Snake while the manager is away. Hit **Shift**, **Tab**, **Space**, or tap **Act Working** when footsteps approach to switch to a fake spreadsheet, code editor, or email draft and earn +50 stealth bonuses! High score is saved locally.
-- **Vouching** (Solo · 1 player) — Cross-check paper payment vouchers against the ledger list by **date**, **vendor name**, and **₹ amount**. Link matching ledger rows for a bonus and stamp each voucher as *Match*, *Amount Diff*, *Date Diff*, or *Not in List*.
+### Multiplayer
+- **Mafia** (4–15 players) — Classic night/day hidden deduction with optional role reveal and Doctor self-protect.
+- **Raja Rani** (4–10 players) — Traditional Tamil chit game (*Raja, Rani, Police, Thirudan* + court roles) with fold-to-hide secret chits.
+- **Name Place Animal Thing** (2–15 players) — A–Z word race with live sync, `STOP!` countdown, auto-scoring, host veto, and custom theme packs.
+- **Dumb Charades** (3–15 players) — Kollywood edition with curated movie packs, custom word packs, turn timers, and rotating actors.
+- **Draw & Guess** (2–10 players) — Live synced canvas drawing with colors, brush sizes, Undo/Clear, custom words, and instant guessing.
+- **Imposter** (3–12 players) — Secret word deduction where everyone gets the word except the Imposter; give clues one by one, vote out the fake, and optional last guess.
+- **UNO Flip** (2–10 players, *AI bots*) — Double-sided Light & Dark Side deck with `FLIP`, *Draw 5*, *Skip All*, *Wild Draw Color*, and UNO call/catch.
+- **Bluff** (2–12 players, *AI bots*) — 1–3 decks starting with **7♠**; drop face-down claims or call **BLUFF!**.
+- **Ludo** (2–4 players, *AI bots*) — 15×15 SVG board race with safe star zones, captures, triple-6 forfeit, and Quick 2-token mode.
+- **Citadels Revised** (2–7 players, *AI bots*) — Hidden role-drafting & city-building with Classic (1–8) and Revised Edition characters.
 
-## Live Room Chat
+### Solo Breaks
+- **Escape the Manager** — Infinity wrap-around Snake with fake Spreadsheet, Code Editor, and Email disguises, female portraits for *Micromanager*, snake skins, coffee power-ups, and per-mode high scores.
+- **Vouching** — Audit paper payment vouchers against the ledger by date, vendor, and ₹ amount.
+- **Office Wordle** — 5-letter word puzzle with Word of the Day and endless practice.
+- **Memory Match** — 4×4 or 5×4 card pair matching with moves, timer, and combo counter.
 
-Every multiplayer room includes a floating **DM-style live chat drawer** with real-time Firebase sync, unread badge counter, palette-matched avatars, quick reaction chips (`😂`, `🔥`, `👀`, `🤫`, `👏`, `😱`, `GG!`, `BLUFF!`), and a Mafia night-phase quiet reminder.
-
-## Project Structure
-
-```text
-index.html          # Semantic shell, metadata, Open Graph tags, inline SVG favicon
-styles.css          # Responsive clean light theme, game UIs, and live chat drawer
-js/
-  app.js            # Hub UI, Create/Join flow, solo launcher, invite hash (#CODE), lobby
-  chat.js           # Real-time room chat drawer, unread badge, quick reactions
-  firebase.js       # Firebase Realtime Database setup
-  registry.js       # Game catalog and default options
-  utils.js          # Shared DOM, timer, storage, clipboard, and Firebase helpers
-  games/
-    mafia.js
-    rajarani.js
-    npat.js
-    charades.js
-    unoflip.js
-    bluff.js
-    ludo.js
-    citadels.js
-    manager.js
-    vouching.js
-```
+## Platform Features
+- **Live Chat**: Room & lounge messaging, reply-to quotes, typing indicator, system match events, and floating emoji reaction bursts.
+- **AI Bots**: Quick Play vs Bots or `+ Add AI Bot Player` (`JARVIS`, `Samantha`, `TARS`, `WALL-E`, `Baymax`, `Skynet`, `HAL-9000`, `Ava`, `T-800`, `David`).
+- **Room Tools**: Shareable `#CODE` invite link, built-in SVG QR code modal, Recent Rooms list, Spectator Mode, Game Night Tournament scoreboard, and optional turn timers.
+- **Profile & PWA**: Light / Dark Mode toggle, synthesized Web Audio sound effects & haptics toggles, 12 unlockable badges, and installable PWA manifest + service worker.
 
 ## Run Locally
 
-Because the app uses native ES modules, serve it over HTTP rather than opening `index.html` directly as a file:
+Serve over HTTP (required for ES modules):
 
 ```bash
 python3 -m http.server 8000

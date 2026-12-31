@@ -8,8 +8,8 @@ const EMOJI_PAIRS = ["☕", "📊", "🎯", "🚀", "🎧", "🍕", "🏆", "�
 export const meta = {
   id: "memory",
   name: "Memory Match",
-  tag: "Solo Brain Break",
-  shortDesc: "Flip cute office & party cards to pair every match in as few moves and seconds as possible!",
+  tag: "Brain Break",
+  shortDesc: "Flip matching office & party card pairs in as few moves as possible.",
   cover: MEM_ART,
   minPlayers: 1,
   maxPlayers: 1,

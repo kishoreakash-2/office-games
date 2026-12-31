@@ -1,4 +1,4 @@
-const CACHE_NAME = "friends-games-v2";
+const CACHE_NAME = "friends-games-v3";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -27,8 +27,9 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  // Never intercept Firebase or cross-origin API calls
+  // Never intercept Firebase, cross-origin API calls, or local dev servers
   if (url.origin !== self.location.origin) return;
+  if (url.hostname === "127.0.0.1" || url.hostname === "localhost") return;
 
   // Network-first so pushed updates always appear immediately
   event.respondWith(

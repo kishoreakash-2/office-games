@@ -17,7 +17,7 @@ const WORD_LIST = [
   "SOUND", "SPACE", "SPARK", "SPEED", "SPICE", "SPLIT", "SQUAD", "STACK", "STAGE", "STAMP",
   "START", "STATE", "STOCK", "STORE", "STORY", "STYLE", "SUGAR", "SUITE", "SUPER", "TABLE",
   "TASTE", "TEACH", "TIMER", "TOAST", "TODAY", "TOKEN", "TOPIC", "TOTAL", "TOUCH", "TRACE",
-  "TRACK", "TRADE", "TRAIN", "TREND", "TRIAL", "TRUST", "TIMER", "VALUE", "VIDEO", "VOICE",
+  "TRACK", "TRADE", "TRAIN", "TREND", "TRIAL", "TRUST", "ULTRA", "VALUE", "VIDEO", "VOICE",
   "WATER", "WHEEL", "WORLD", "WRITE", "YIELD", "AUDIT", "BONUS", "BRIEF", "CACHE", "CHILL"
 ];
 
@@ -26,8 +26,8 @@ const KB_ROWS = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
 export const meta = {
   id: "wordle",
   name: "Office Wordle",
-  tag: "Solo Word · Daily",
-  shortDesc: "Guess the hidden 5-letter office & party word in 6 tries. Same Daily word for everyone every day!",
+  tag: "Word Puzzle",
+  shortDesc: "Guess the hidden 5-letter word in 6 tries with a fresh word each day.",
   cover: WORDLE_ART,
   minPlayers: 1,
   maxPlayers: 1,

@@ -8,8 +8,8 @@ const BEST_KEY = "fgVouchingBest";
 export const meta = {
   id: "vouching",
   name: "Vouching",
-  tag: "Solo Audit · Daily",
-  shortDesc: "Cross-check paper vouchers against the ledger register by date, vendor name, and ₹ amount!",
+  tag: "Audit Challenge",
+  shortDesc: "Match paper payment vouchers against the ledger by date, name, and ₹ amount.",
   cover: VOUCHING_ART,
   minPlayers: 1,
   maxPlayers: 1,

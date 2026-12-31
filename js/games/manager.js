@@ -24,8 +24,8 @@ const SNAKE_SKINS = {
 export const meta = {
   id: "manager",
   name: "Escape the Manager",
-  tag: "Solo Stealth · Daily",
-  shortDesc: "Play infinity Snake while the manager is away. Hit Shift or Tab when footsteps approach and pretend to work!",
+  tag: "Stealth Arcade",
+  shortDesc: "Play infinity Snake while the manager is away — hit Shift or Tab to look busy!",
   cover: MGR_ART.away,
   minPlayers: 1,
   maxPlayers: 1,
