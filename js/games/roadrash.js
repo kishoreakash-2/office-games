@@ -58,9 +58,9 @@ const TRACKS = {
 };
 
 const DIFFS = {
-  cruiser: { label: "Cruiser", length: 2400, aiSpeed: 0.78, trafficCount: 28, dmgScale: 0.75 },
-  racer: { label: "Racer", length: 3200, aiSpeed: 0.9, trafficCount: 38, dmgScale: 1.0 },
-  maniac: { label: "Maniac", length: 4200, aiSpeed: 1.02, trafficCount: 50, dmgScale: 1.25 }
+  cruiser: { label: "Cruiser", length: 7200, aiSpeed: 0.78, trafficCount: 84, dmgScale: 0.75 },
+  racer: { label: "Racer", length: 10800, aiSpeed: 0.9, trafficCount: 128, dmgScale: 1.0 },
+  maniac: { label: "Maniac", length: 14400, aiSpeed: 1.02, trafficCount: 170, dmgScale: 1.25 }
 };
 
 const BIKE_COLORS = [
@@ -295,6 +295,7 @@ export function render(container, ctx) {
   const traffic = course.objects.map((o) => ({ ...o }));
   const particles = [];
   const processedHits = new Set();
+  const checkpointsHit = new Set();
 
   let me = !isSpectator && racersState[my] ? racersState[my] : null;
   let nitro = 100;
@@ -615,7 +616,10 @@ export function render(container, ctx) {
     traffic.forEach((o) => {
       if (o.speed > 0 && racing) {
         o.z += o.speed * dt * 0.55;
-        if (o.z > course.length + 120) o.z -= course.length;
+        if (o.z > course.length + 120) {
+          o.z -= course.length;
+          o.passed = false;
+        }
       }
     });
 
@@ -696,6 +700,22 @@ export function render(container, ctx) {
               playSfx("pop");
               showToast("NEAR MISS! +50", 800);
             }
+          }
+        });
+
+        // Progress checkpoints for longer races
+        const pctNow = me.dist / course.length;
+        [
+          [0.25, "25% · CHECKPOINT!"],
+          [0.5, "50% · HALFWAY! +25 NITRO"],
+          [0.75, "75% · CHECKPOINT!"],
+          [0.9, "FINAL STRETCH!"]
+        ].forEach(([mark, label]) => {
+          if (pctNow >= mark && !checkpointsHit.has(mark)) {
+            checkpointsHit.add(mark);
+            if (mark === 0.5) nitro = Math.min(100, nitro + 25);
+            playSfx("turn");
+            showToast(label, 1400);
           }
         });
 
