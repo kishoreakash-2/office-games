@@ -9,6 +9,7 @@ import * as bluff from "./games/bluff.js";
 import * as ludo from "./games/ludo.js";
 import * as citadels from "./games/citadels.js";
 import * as roadrash from "./games/roadrash.js";
+import * as cricket from "./games/cricket.js";
 import * as manager from "./games/manager.js";
 import * as vouching from "./games/vouching.js";
 import * as wordle from "./games/wordle.js";
@@ -26,6 +27,7 @@ export const GAMES = [
   ludo,
   citadels,
   roadrash,
+  cricket,
   manager,
   vouching,
   wordle,

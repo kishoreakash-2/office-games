@@ -1,4 +1,4 @@
-const CACHE_NAME = "friends-games-v4";
+const CACHE_NAME = "friends-games-v5";
 const SHELL_ASSETS = [
   "./",
   "./index.html",

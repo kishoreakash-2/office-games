@@ -7133,3 +7133,349 @@ html[data-theme="dark"] .rr-ctrl-btn.atk { background: #3B2D26; color: #FFD1C4; 
   .rr-ctrl-btn { min-width: 50px; height: 48px; padding: 0 10px; }
   .rr-ctrl-btn.steer { min-width: 56px; }
 }
+
+/* ==================== TURF CRICKET ==================== */
+.cr-game {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 720px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.cr-hud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cr-hud-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface-elev);
+  border: 1.5px solid var(--line);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 0.01em;
+}
+
+.cr-hud-pill.score {
+  background: #223E5B;
+  border-color: #223E5B;
+  color: #FCF8F3;
+}
+
+.cr-hud-pill.role-batter {
+  background: #F2C066;
+  border-color: #C8922D;
+  color: #223E5B;
+}
+
+.cr-hud-pill.role-bowler {
+  background: #F69176;
+  border-color: #D95944;
+  color: #223E5B;
+}
+
+.cr-hud-pill.role-fielder {
+  background: #E9F4EE;
+  border-color: #2D9E72;
+  color: #1F6F52;
+}
+
+.cr-hud-pill.role-watching {
+  background: var(--surface-peach);
+  color: var(--muted);
+}
+
+.cr-over-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--surface-elev);
+  border: 1.5px solid var(--line);
+  flex-wrap: wrap;
+}
+
+.cr-over-lbl {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.cr-balls {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.cr-ball {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+  background: var(--cream);
+  border: 1.5px solid var(--line);
+  color: var(--muted);
+}
+
+.cr-ball.run {
+  background: #E9F4EE;
+  border-color: #2D9E72;
+  color: #1F6F52;
+}
+
+.cr-ball.big {
+  background: #F2C066;
+  border-color: #C8922D;
+  color: #223E5B;
+}
+
+.cr-ball.wkt {
+  background: #D95944;
+  border-color: #A63322;
+  color: #FCF8F3;
+}
+
+.cr-canvas-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 640 / 380;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 2px solid var(--line-strong);
+  background: #1F6F52;
+  box-shadow: 0 10px 24px rgba(34, 62, 91, 0.14);
+}
+
+.cr-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cr-log {
+  margin: 0;
+  font-weight: 600;
+}
+
+.cr-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.cr-panel .opt-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cr-slider {
+  width: 100%;
+  accent-color: #F69176;
+  cursor: pointer;
+}
+
+.cr-timing-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cr-timing-track {
+  position: relative;
+  height: 28px;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 2px solid var(--line-strong);
+  background: linear-gradient(
+    90deg,
+    #D95944 0%,
+    #F2C066 25%,
+    #2D9E72 39%,
+    #2D9E72 61%,
+    #F2C066 75%,
+    #D95944 100%
+  );
+}
+
+.cr-timing-sweet {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 39%;
+  width: 22%;
+  border-left: 2px dashed rgba(252, 248, 243, 0.9);
+  border-right: 2px dashed rgba(252, 248, 243, 0.9);
+  pointer-events: none;
+}
+
+.cr-timing-cursor {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 50%;
+  width: 8px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: #FCF8F3;
+  border: 2px solid #223E5B;
+  box-shadow: 0 2px 6px rgba(18, 30, 43, 0.45);
+}
+
+.cr-swing-btn {
+  width: 100%;
+  padding: 14px 18px;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.cr-podium {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  padding: 20px 16px;
+  text-align: center;
+}
+
+.cr-mini-sc {
+  padding: 12px 14px;
+}
+
+.cr-mini-sc summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text);
+  user-select: none;
+}
+
+.cr-scorecard {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.cr-sc-row {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr 1fr 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface-elev);
+  border: 1px solid var(--line);
+  font-size: 0.82rem;
+  color: var(--text);
+  text-align: left;
+}
+
+.cr-sc-row span:not(:first-child) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.cr-sc-row.head {
+  background: transparent;
+  border-color: transparent;
+  font-weight: 800;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+.cr-sc-row.lead {
+  background: rgba(242, 192, 102, 0.28);
+  border-color: #C8922D;
+}
+
+.cr-sc-row.is-bat {
+  background: #E9F4EE;
+  border-color: #2D9E72;
+}
+
+.cr-sc-row.is-me {
+  box-shadow: inset 3px 0 0 #F69176;
+}
+
+html[data-theme="dark"] .cr-hud-pill:not(.score):not(.role-batter):not(.role-bowler):not(.role-fielder) {
+  color: #FCF8F3;
+}
+
+html[data-theme="dark"] .cr-hud-pill.score {
+  background: #30557A;
+  border-color: #4D7BA8;
+  color: #FCF8F3;
+}
+
+html[data-theme="dark"] .cr-hud-pill.role-fielder {
+  background: #1B4736;
+  border-color: #3EB585;
+  color: #D2F4E6;
+}
+
+html[data-theme="dark"] .cr-ball {
+  background: rgba(252, 248, 243, 0.1);
+  color: #FCF8F3;
+}
+
+html[data-theme="dark"] .cr-ball.run {
+  background: #1B4736;
+  border-color: #3EB585;
+  color: #D2F4E6;
+}
+
+html[data-theme="dark"] .cr-ball.big {
+  background: #F2C066;
+  border-color: #D49D3A;
+  color: #16283A;
+}
+
+html[data-theme="dark"] .cr-sc-row.is-bat {
+  background: #1B4736;
+  border-color: #3EB585;
+  color: #FCF8F3;
+}
+
+html[data-theme="dark"] .cr-sc-row.lead {
+  background: rgba(242, 192, 102, 0.22);
+  border-color: #F2C066;
+  color: #FCF8F3;
+}
+
+html[data-theme="dark"] .cr-over-lbl,
+html[data-theme="dark"] .cr-mini-sc summary,
+html[data-theme="dark"] .cr-sc-row {
+  color: #FCF8F3;
+}
+
+html[data-theme="dark"] .cr-sc-row.head {
+  color: rgba(252, 248, 243, 0.68);
+}
+
+@media (max-width: 480px) {
+  .cr-hud { gap: 6px; }
+  .cr-hud-pill { padding: 5px 10px; font-size: 0.74rem; }
+  .cr-ball { width: 24px; height: 24px; font-size: 0.72rem; }
+  .cr-sc-row { grid-template-columns: 1.4fr 0.9fr 0.9fr 0.9fr; font-size: 0.76rem; padding: 7px 8px; }
+}

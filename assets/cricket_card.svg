@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260">
+  <!-- Soft sky-mint backdrop -->
+  <rect width="400" height="260" fill="#E9F4EE"/>
+  <circle cx="344" cy="48" r="34" fill="#F2E7D3"/>
+  <circle cx="52" cy="212" r="38" fill="#EBCBB0" opacity="0.65"/>
+  <!-- Turf Oval -->
+  <ellipse cx="200" cy="138" rx="164" ry="102" fill="#2D9E72" stroke="#223E5B" stroke-width="5"/>
+  <ellipse cx="200" cy="138" rx="146" ry="86" fill="none" stroke="#FCF8F3" stroke-width="3" stroke-dasharray="10 8" opacity="0.85"/>
+  <!-- Pitch Strip -->
+  <rect x="174" y="64" width="52" height="148" rx="10" fill="#EBCBB0" stroke="#223E5B" stroke-width="3.5"/>
+  <line x1="176" y1="84" x2="224" y2="84" stroke="#FCF8F3" stroke-width="3"/>
+  <line x1="176" y1="192" x2="224" y2="192" stroke="#FCF8F3" stroke-width="3"/>
+  <!-- Stumps (bottom) -->
+  <g stroke="#223E5B" stroke-width="3" stroke-linecap="round">
+    <line x1="191" y1="184" x2="191" y2="206"/>
+    <line x1="200" y1="184" x2="200" y2="206"/>
+    <line x1="209" y1="184" x2="209" y2="206"/>
+    <line x1="189" y1="184" x2="211" y2="184" stroke="#F2C066" stroke-width="4"/>
+  </g>
+  <!-- Cute Wooden Cricket Bat -->
+  <g transform="translate(132 132) rotate(-32)">
+    <rect x="-7" y="-68" width="14" height="36" rx="5" fill="#223E5B"/>
+    <rect x="-17" y="-34" width="34" height="92" rx="10" fill="#F2C066" stroke="#223E5B" stroke-width="4.5"/>
+    <line x1="0" y1="-26" x2="0" y2="48" stroke="#A8641D" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+  </g>
+  <!-- Motion Arc -->
+  <path d="M168 148 Q226 106 276 92" fill="none" stroke="#FCF8F3" stroke-width="4" stroke-dasharray="8 7" stroke-linecap="round"/>
+  <!-- Glossy Coral Cricket Ball -->
+  <g transform="translate(280 90)">
+    <circle r="23" fill="#D95944" stroke="#223E5B" stroke-width="4.5"/>
+    <path d="M-15 -14 Q0 0 -15 14" fill="none" stroke="#FCF8F3" stroke-width="3" stroke-dasharray="4 3"/>
+    <path d="M15 -14 Q0 0 15 14" fill="none" stroke="#FCF8F3" stroke-width="3" stroke-dasharray="4 3"/>
+    <circle cx="-6" cy="-7" r="4" fill="#FCF8F3" opacity="0.45"/>
+  </g>
+  <!-- Fielder Dots -->
+  <circle cx="94" cy="112" r="9" fill="#F69176" stroke="#223E5B" stroke-width="3"/>
+  <circle cx="308" cy="168" r="9" fill="#5BA4E5" stroke="#223E5B" stroke-width="3"/>
+  <circle cx="200" cy="48" r="9" fill="#F2C066" stroke="#223E5B" stroke-width="3"/>
+</svg>

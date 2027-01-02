@@ -83,6 +83,7 @@ const GAME_CATS = {
   ludo: ["multi", "party", "bots"],
   citadels: ["multi", "cards", "bots"],
   roadrash: ["multi", "solo", "party", "bots"],
+  cricket: ["multi", "party", "bots"],
   manager: ["solo"],
   vouching: ["solo"],
   wordle: ["solo"],
@@ -522,7 +523,7 @@ async function createRoom({ withBots = false } = {}) {
     };
     if (withBots && game.meta.supportsBots) {
       const customTarget = Number(options.racers || 0);
-      const fallbackTarget = game.meta.id === "citadels" ? 4 : 3;
+      const fallbackTarget = game.meta.id === "cricket" ? 5 : game.meta.id === "citadels" ? 4 : 3;
       const targetCount = Math.min(
         game.meta.maxPlayers,
         Math.max(game.meta.minPlayers, customTarget > 0 ? customTarget : fallbackTarget)

@@ -4,7 +4,7 @@ Real-time multiplayer party games hub plus solo office breaks — built with van
 
 **Play live:** https://kishoreakash-2.github.io/office-games/
 
-## Games Included (15)
+## Games Included (16)
 
 ### Multiplayer & Hybrid
 - **Mafia** (4–15 players) — Classic night/day hidden deduction with optional role reveal and Doctor self-protect.
@@ -18,6 +18,7 @@ Real-time multiplayer party games hub plus solo office breaks — built with van
 - **Ludo** (2–4 players, *AI bots*) — 15×15 SVG board race with safe star zones, captures, triple-6 forfeit, and Quick 2-token mode.
 - **Citadels Revised** (2–7 players, *AI bots*) — Hidden role-drafting & city-building with Classic (1–8) and Revised Edition characters.
 - **Road Rash** (1–5 players, *AI bots*) — Pseudo-3D highway bike combat racer with traffic dodging, Nitro boost, oil slicks, boost pads, and left/right punch/kick takedowns across 3 tracks!
+- **Turf Cricket** (2–8 players, *AI bots*) — Box cricket with batting timing bar, bowling line/length/speed, active fielding dives & catches, 1 / 3 / 5 overs, and bowlers rotating every over!
 
 ### Solo Breaks
 - **Escape the Manager** — Infinity wrap-around Snake with fake Spreadsheet, Code Editor, and Email disguises, female portraits for *Micromanager*, snake skins, coffee power-ups, and per-mode high scores.
